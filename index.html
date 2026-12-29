@@ -17,6 +17,39 @@ function submitReview(){
     "Thank you for your review! You rated us " + _rating + "/5 stars. 🙏" +
     (c ? " Your review: " + c : "");
 }
+const TOOL_URL = "https://giridharj2004.github.io/proofresume-ai/";
+function shareTool(){
+  const data = {title:"ProofResume AI", text:"Check your resume Proof Score — claiming a skill is not enough, show the proof! Developed by Giridhar", url:TOOL_URL};
+  if (navigator.share) navigator.share(data);
+  else { navigator.clipboard.writeText(TOOL_URL); alert("Link copied! Ekkadaina paste chesi share chey."); }
+}
+function whatsappShare(){
+  const r = window._report;
+  const text = r
+    ? `🩺 ProofResume AI\nMy Match Score: ${r.match}% | Proof Score: ${r.proofScore}%\n${r.verdict}\nCheck yours: ${TOOL_URL}`
+    : `🩺 ProofResume AI — Check your resume Proof Score! ${TOOL_URL}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+function downloadReport(){
+  const r = window._report;
+  if (!r) { alert("Mundu resume analyse chey"); return; }
+  const lines = [
+    "ProofResume AI — Report", "Developed by Giridhar", "",
+    `Match Score: ${r.match}%`, `Proof Score: ${r.proofScore}%`, "",
+    r.verdict, "",
+    "Claimed skills: " + r.claimed.map(title).join(", "),
+    "Proven skills: " + (r.proven.map(title).join(", ") || "None"),
+    "No proof: " + (r.unproven.map(title).join(", ") || "None"),
+    "Missing keywords: " + (r.missing.map(title).join(", ") || "None"), "",
+    "Keyword fixes:",
+    ...r.missing.map(s => `- ${title(s)}: add in Skills section and one project bullet`),
+    ...r.unproven.map(s => `- ${title(s)}: add GitHub project proof or remove the skill`),
+    "", "Tool: " + TOOL_URL
+  ];
+  const blob = new Blob([lines.join("\n")], {type:"text/plain"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "proofresume_report.txt"; a.click();
+}
 </script>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -60,6 +93,8 @@ function submitReview(){
 <header>
   <h1>🩺 ProofResume AI</h1>
   <p>Claiming a skill is not enough. Show the proof.</p><p>✨ Premium Resume Proof Checker ✨</p>
+  <p><button onclick="shareTool()" style="background:#d4af37;color:#1c1c1c;border:0;border-radius:24px;padding:10px 24px;font-weight:700;cursor:pointer;">🔗 Share This Tool</button>
+  <button onclick="whatsappShare()" style="background:#25d366;color:#fff;border:0;border-radius:24px;padding:10px 24px;font-weight:700;cursor:pointer;">💬 WhatsApp Share</button></p>
 </header>
 <main>
 
@@ -120,6 +155,17 @@ function submitReview(){
     <p id="companyTip"></p>
     <h3>Simple explanation</h3>
     <p class="telugu" id="telugu"></p>
+    <h3>🎯 Ee job ki nee resume match avuthunda?</h3>
+    <p id="verdict" style="font-size:18px;font-weight:700;"></p>
+    <h3>🔑 Keywords — ekkada change cheyali</h3>
+    <ul id="keywordFixes"></ul>
+    <h3>✍️ Job ki set ayye la ready chesina summary</h3>
+    <p class="telugu" id="tailoredSummary"></p>
+    <p>
+      <button onclick="downloadReport()">📥 Download Report</button>
+      <button onclick="whatsappShare()" style="background:#25d366;">💬 WhatsApp lo Share Chey</button>
+      <button onclick="shareTool()">🔗 Share Tool</button>
+    </p>
     <h3>⭐ Review</h3>
     <p>How was your experience with ProofResume AI?</p>
     <div id="stars" style="font-size:32px; cursor:pointer; color:#ccc;">
@@ -299,6 +345,21 @@ async function analyse(){
   document.getElementById("telugu").textContent =
     `Your resume matches this job by ${match}% Claimed skills with GitHub proof: ${proven.length} ; without proof: ${unproven.length} .` +
     (unproven.length ? ` First, build one small project for '${title(unproven[0])}' and put it on GitHub. That builds recruiter trust.` : " Super!");
+  const verdict = match >= 75 ? "✅ YES — ee job ki nee resume strong ga match avuthundi. Apply cheyochu!"
+    : match >= 50 ? "⚠️ PARTIAL — konni keywords add chesthe ee job ki set avuthundi. Kindha fixes chudu."
+    : "❌ NOT YET — ee job ki resume inka ready kaaledu. Kindha keywords add chesi malli check chey.";
+  document.getElementById("verdict").textContent = verdict;
+  const fixes = [];
+  missing.forEach(s => fixes.push(`<b>${title(s)}</b> — Skills section lo add chey, okka project bullet lo kuda ee keyword use chey.`));
+  unproven.forEach(s => fixes.push(`<b>${title(s)}</b> — resume lo undi kani proof ledu. GitHub project link add chey leda skill remove chey.`));
+  if (!fixes.length) fixes.push("Anni keywords correct ga unnayi. Em change cheyyalsina avasaram ledu 🎉");
+  document.getElementById("keywordFixes").innerHTML = fixes.map(f => `<li>${f}</li>`).join("");
+  const topSkills = proven.slice(0,4).map(title).join(", ") || claimed.slice(0,4).map(title).join(", ");
+  document.getElementById("tailoredSummary").textContent =
+    `Aspiring professional skilled in ${topSkills}, with hands-on project proof on GitHub. ` +
+    (missing.length ? `Currently building ${missing.slice(0,2).map(title).join(" and ")} to match this role. ` : "") +
+    `Open to opportunities where I can apply my skills, learn from real work, and grow with a team.`;
+  window._report = {match, proofScore, claimed, proven, unproven, missing, verdict};
   document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
 </script>
