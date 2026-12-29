@@ -1,6 +1,6 @@
 # ProofResume AI
 
-**"Skill cheppadam kaadhu, proof chupinchadam"**
+**"Claiming a skill is not enough. Show the proof."**
 Claiming a skill is not enough. Show the proof.
 
 Most resume screeners only read the resume and give a match score.
@@ -20,7 +20,7 @@ produces a **Proof Score** alongside the Match Score.
 5. **Recruiter 30-Second View** — what a recruiter sees first, and what
    creates doubt.
 6. **Company Mode** — TCS / Amazon / Startup style resume tips.
-7. **Telugu Explanation** — the result explained in simple Telugu.
+7. **Simple Explanation** — the result explained in plain words.
 
 ## How to run
 
@@ -47,5 +47,5 @@ the retail-sales-analysis GitHub project).
 - PDF resume upload
 - Simple web UI
 - LinkedIn proof checking
-- Telugu voice explanation
+- Voice explanation
 - Bullet-point rewriting

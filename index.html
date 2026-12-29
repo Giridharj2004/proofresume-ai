@@ -46,39 +46,39 @@
 <body>
 <header>
   <h1>🩺 ProofResume AI</h1>
-  <p>Skill cheppadam kaadhu, proof chupinchadam — claiming a skill is not enough, show the proof.</p>
+  <p>Claiming a skill is not enough. Show the proof.</p>
 </header>
 <main>
 
   <!-- STEP 1: Upload resume first -->
   <div class="card" id="step1">
-    <h2><span class="step">1</span> Mundu nee resume upload chey</h2>
+    <h2><span class="step">1</span> Upload your resume first</h2>
     <div class="upload" onclick="document.getElementById('file').click()">
-      📄 <b>Resume PDF / TXT upload chey</b><br>
-      <small>Click chesi file select chey</small>
+      📄 <b>Upload Resume PDF / TXT</b><br>
+      <small>Click to select a file</small>
       <input type="file" id="file" accept=".pdf,.txt" class="hidden">
     </div>
     <p id="fileName"></p>
-    <label>Leda resume text ikkada paste chey</label>
-    <textarea id="resume" placeholder="Resume text paste chey..."></textarea>
-    <button onclick="readResume()">Resume Analyse Chey →</button>
+    <label>Or paste your resume text here</label>
+    <textarea id="resume" placeholder="Paste resume text..."></textarea>
+    <button onclick="readResume()">Analyse Resume →</button>
   </div>
 
   <!-- STEP 2: Related roles from the resume -->
   <div class="card hidden" id="step2">
-    <h2><span class="step">2</span> Nee resume ki related roles</h2>
-    <p>Resume lo dorikina skills:</p>
+    <h2><span class="step">2</span> Roles related to your resume</h2>
+    <p>Skills found in your resume:</p>
     <div id="skillChips"></div>
-    <p>Ee skills batti neeku suit ayye roles ivvi. Okati select chey:</p>
+    <p>Based on these skills, these roles suit you. Select one:</p>
     <div class="roles" id="roleCards"></div>
   </div>
 
   <!-- STEP 3: Job + proof check -->
   <div class="card hidden" id="step3">
-    <h2><span class="step">3</span> Job tho compare chesi proof check chey</h2>
-    <label>Job description (select chesina role batti auto ga vachindi, marchukovachu)</label>
+    <h2><span class="step">3</span> Compare with the job and check proof</h2>
+    <label>Job description (auto-filled from the selected role, you can edit it)</label>
     <textarea id="jd"></textarea>
-    <label>GitHub username (proof check kosam)</label>
+    <label>GitHub username (for proof check)</label>
     <input id="github" value="Giridharj2004">
     <label>Company mode</label>
     <select id="company">
@@ -105,7 +105,7 @@
     <p id="recruiter"></p>
     <h3>Company Mode</h3>
     <p id="companyTip"></p>
-    <h3>Telugu lo simple ga</h3>
+    <h3>Simple explanation</h3>
     <p class="telugu" id="telugu"></p>
   </div>
 </main>
@@ -142,9 +142,9 @@ const ROLES = [
    jd:"Business Analyst Intern. Excel, SQL and Power BI required. Analyse business data, build dashboards, communicate insights to stakeholders."}
 ];
 const TIPS = {
-  tcs:"TCS style: certifications + academics strong ga chupinchu, formal summary pettu.",
-  amazon:"Amazon style: numbers tho results chupinchu (STAR format), ownership examples pettu.",
-  startup:"Startup style: GitHub projects + demo links mundu pettu, speed ga nerchukuntav ani chupinchu."
+  tcs:"TCS style: highlight certifications and academics, use a formal summary.",
+  amazon:"Amazon style: show results with numbers (STAR format), add ownership examples.",
+  startup:"Startup style: put GitHub projects and demo links first, show you learn fast."
 };
 const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
 let claimedSkills = [];
@@ -153,7 +153,7 @@ let claimedSkills = [];
 document.getElementById("file").addEventListener("change", async e => {
   const file = e.target.files[0];
   if (!file) return;
-  document.getElementById("fileName").textContent = "📄 " + file.name + " — chaduvuthunna...";
+  document.getElementById("fileName").textContent = "📄 " + file.name + " — reading...";
   try {
     let text = "";
     if (file.name.toLowerCase().endsWith(".pdf")) {
@@ -169,10 +169,10 @@ document.getElementById("file").addEventListener("change", async e => {
       text = await file.text();
     }
     document.getElementById("resume").value = text.trim();
-    document.getElementById("fileName").textContent = "✅ " + file.name + " read ayindi. Ippudu 'Resume Analyse Chey' click chey.";
+    document.getElementById("fileName").textContent = "✅ " + file.name + " read successfully. Now click 'Analyse Resume'.";
   } catch(err) {
     document.getElementById("fileName").textContent =
-      "⚠️ File read avvaledu (" + err.message + "). Resume text paste chey.";
+      "⚠️ Could not read the file (" + err.message + "). Please paste the resume text.";
   }
 });
 
@@ -185,12 +185,12 @@ function extract(text){
 // ---- Step 2: related roles from resume skills ----
 function readResume(){
   const text = document.getElementById("resume").value.trim();
-  if (!text) { alert("Mundu resume upload chey leda text paste chey"); return; }
+  if (!text) { alert("Please upload your resume or paste the text first"); return; }
   claimedSkills = extract(text);
   document.getElementById("skillChips").innerHTML =
     claimedSkills.length
       ? claimedSkills.map(s => `<span class="chip">${title(s)}</span>`).join("")
-      : "Skills emi dorakaledu — resume text check chey";
+      : "No skills found — please check the resume text";
   const ranked = ROLES.map(r => {
     const hit = r.skills.filter(s => claimedSkills.includes(s)).length;
     return {...r, pct: Math.round(100 * hit / r.skills.length)};
@@ -244,7 +244,7 @@ async function analyse(){
 
   let repos = [], note = "";
   try { repos = await fetchProof(user); }
-  catch(e) { note = " (GitHub check avvaledu: " + e.message + ")"; }
+  catch(e) { note = " (GitHub check failed: " + e.message + ")"; }
 
   const proof = {};
   for (const s of claimed) {
@@ -260,20 +260,20 @@ async function analyse(){
   document.getElementById("proofList").innerHTML = claimed.map(s =>
     proof[s]
       ? `<li><span class="proof">✅ PROOF</span> ${title(s)} → <a href="${proof[s].url}" target="_blank">${proof[s].name}</a></li>`
-      : `<li><span class="noproof">⚠️ NO PROOF</span> ${title(s)} → cheppav kani proof ledu</li>`
+      : `<li><span class="noproof">⚠️ NO PROOF</span> ${title(s)} → claimed, but no proof found</li>`
   ).join("") + (note ? `<li>${note}</li>` : "");
   document.getElementById("missingList").innerHTML =
-    missing.length ? missing.map(s => `<li>${title(s)}</li>`).join("") : "<li>Emi ledu 🎉</li>";
+    missing.length ? missing.map(s => `<li>${title(s)}</li>`).join("") : "<li>None 🎉</li>";
   document.getElementById("simulator").textContent = unproven.length
-    ? `'${title(unproven[0])}' ki okka project proof add chesthe: Proof Score ${proofScore}% → ${Math.round(100*(proven.length+1)/claimed.length)}%`
-    : "Anni skills ki proof undi!";
+    ? `'${title(unproven[0])}' — add one project as proof: Proof Score ${proofScore}% → ${Math.round(100*(proven.length+1)/claimed.length)}%`
+    : "All skills have proof!";
   document.getElementById("recruiter").innerHTML =
-    `Mundu kanipisthundi: <b>${proven.slice(0,3).map(title).join(", ") || "emi clear ga ledu"}</b> (proof tho)` +
-    (unproven.length ? `<br>Doubt vastundi: <b>${unproven.slice(0,3).map(title).join(", ")}</b> (proof ledu)` : "");
+    `Seen first: <b>${proven.slice(0,3).map(title).join(", ") || "nothing clear yet"}</b> (with proof)` +
+    (unproven.length ? `<br>Creates doubt: <b>${unproven.slice(0,3).map(title).join(", ")}</b> (no proof)` : "");
   document.getElementById("companyTip").textContent = TIPS[company];
   document.getElementById("telugu").textContent =
-    `Nee resume job ki ${match}% match avuthundi. Cheppina skills lo ${proven.length} ki GitHub lo proof undi, ${unproven.length} ki ledu.` +
-    (unproven.length ? ` Mundu '${title(unproven[0])}' ki okka chinna project chesi GitHub lo pettu, appudu recruiter ki nammakam peruguthundi.` : " Super!");
+    `Your resume matches this job by ${match}% Claimed skills with GitHub proof: ${proven.length} ; without proof: ${unproven.length} .` +
+    (unproven.length ? ` First, build one small project for '${title(unproven[0])}' and put it on GitHub. That builds recruiter trust.` : " Super!");
   document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
 </script>

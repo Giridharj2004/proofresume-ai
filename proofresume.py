@@ -1,6 +1,6 @@
 """
-ProofResume AI — "Skill cheppadam kaadhu, proof chupinchadam"
-(Claiming a skill is not enough. Show the proof.)
+ProofResume AI — "Claiming a skill is not enough. Show the proof."
+
 
 What it does
 ------------
@@ -14,7 +14,7 @@ What it does
    unproven skill gets proof added.
 6. Recruiter 30-Second View: what a recruiter sees / misses at a glance.
 7. Company Mode: TCS / Amazon / Startup style tips.
-8. Telugu explanation of the result in simple words.
+8. Simple explanation of the result.
 
 Usage
 -----
@@ -159,12 +159,9 @@ def check_proof(skill, repos):
 
 # ------------------------------------------------------------- analysis ----
 COMPANY_TIPS = {
-    "tcs": "TCS style: certifications + academics strong ga chupinchu, "
-    "formal summary pettu, gaps explain chey.",
-    "amazon": "Amazon style: numbers tho results chupinchu (STAR format), "
-    "ownership examples pettu.",
-    "startup": "Startup style: GitHub projects + demo links mundu pettu, "
-    "speed ga nerchukuntav ani chupinchu.",
+    "tcs": "TCS style: highlight certifications and academics, use a formal summary, explain gaps.",
+    "amazon": "Amazon style: show results with numbers (STAR format), add ownership examples.",
+    "startup": "Startup style: put GitHub projects and demo links first, show you learn fast.",
 }
 
 
@@ -237,43 +234,43 @@ def report(r):
         if ok:
             lines.append(f"  [PROOF]   {skill.title():<18} -> {evidence}")
         else:
-            lines.append(f"  [NO PROOF] {skill.title():<18} -> cheppav kani proof ledu")
+            lines.append(f"  [NO PROOF] {skill.title():<18} -> claimed, but no proof found")
     if r["missing"]:
         lines.append("")
-        lines.append("JOB KI KAVALSI RESUME LO LENI SKILLS")
+        lines.append("SKILLS THE JOB NEEDS THAT THE RESUME LACKS")
         for skill in r["missing"]:
             lines.append(f"  - {skill.title()}")
     if r["simulated_proof_score"] is not None and r["unproven"]:
         lines.append("")
         lines.append("ONE-CHANGE SIMULATOR")
         lines.append(
-            f"  '{r['unproven'][0].title()}' ki okka project proof add chesthe: "
+            f"  Add one project as proof for '{r['unproven'][0].title()}': "
             f"Proof Score {r['proof_score']}% -> {r['simulated_proof_score']}%"
         )
     lines.append("")
     lines.append("RECRUITER 30-SECOND VIEW")
-    seen = ", ".join(s.title() for s in r["proven"][:3]) or "emi clear ga ledu"
-    lines.append(f"  Mundu kanipisthundi : {seen} (proof tho)")
+    seen = ", ".join(s.title() for s in r["proven"][:3]) or "nothing clear yet"
+    lines.append(f"  Seen first          : {seen} (with proof)")
     if r["unproven"]:
         lines.append(
-            "  Doubt vastundi      : "
+            "  Creates doubt       : "
             + ", ".join(s.title() for s in r["unproven"][:3])
-            + " (proof ledu)"
+            + " (no proof)"
         )
     lines.append("")
     lines.append("COMPANY MODE")
     lines.append("  " + COMPANY_TIPS.get(r["company"], COMPANY_TIPS["startup"]))
     lines.append("")
-    lines.append("TELUGU LO SIMPLE GA")
+    lines.append("SIMPLE EXPLANATION")
     lines.append(
-        f"  Nee resume job ki {r['match_score']}% match avuthundi. "
-        f"Cheppina skills lo {len(r['proven'])} ki GitHub lo proof undi, "
-        f"{len(r['unproven'])} ki ledu. "
+        f"  Your resume matches this job by {r['match_score']}%. "
+        f"Claimed skills with GitHub proof: {len(r['proven'])}; "
+        f"without proof: {len(r['unproven'])}. "
         + (
-            f"Mundu '{r['unproven'][0].title()}' ki okka chinna project chesi "
-            "GitHub lo pettu, appudu recruiter ki nammakam peruguthundi."
+            f"First, build one small project for '{r['unproven'][0].title()}' "
+            "and put it on GitHub. That builds recruiter trust."
             if r["unproven"]
-            else "Anni skills ki proof undi, super!"
+            else "All skills have proof. Excellent!"
         )
     )
     lines.append("=" * 62)
