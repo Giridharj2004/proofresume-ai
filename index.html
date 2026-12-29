@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ProofResume AI — Skill cheppadam kaadhu, proof chupinchadam</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: #f4f2ee; color: #1c1c1c; }
@@ -13,13 +14,24 @@
   main { max-width: 920px; margin: 24px auto; padding: 0 16px 40px; }
   .card { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 18px;
           box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .step { display: inline-block; background: #0a66c2; color: #fff; border-radius: 50%;
+    width: 28px; height: 28px; line-height: 28px; text-align: center; font-weight: 700; margin-right: 8px; }
   label { font-weight: 600; display: block; margin: 12px 0 6px; }
   textarea, input, select { width: 100%; padding: 10px; border: 1px solid #ccc;
     border-radius: 8px; font-size: 15px; }
-  textarea { min-height: 130px; }
+  textarea { min-height: 110px; }
   button { background: #0a66c2; color: #fff; border: 0; border-radius: 24px;
     padding: 13px 30px; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 16px; }
   button:hover { background: #084d92; }
+  .upload { border: 2px dashed #0a66c2; border-radius: 12px; padding: 26px;
+    text-align: center; cursor: pointer; background: #eef4fb; }
+  .chip { display: inline-block; background: #eef4fb; color: #0a66c2; border: 1px solid #bcd6f2;
+    border-radius: 16px; padding: 5px 13px; margin: 4px; font-weight: 600; }
+  .roles { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .role { flex: 1; min-width: 180px; border: 2px solid #ddd; border-radius: 12px;
+    padding: 16px; cursor: pointer; text-align: center; }
+  .role:hover, .role.selected { border-color: #0a66c2; background: #eef4fb; }
+  .role .pct { font-size: 26px; font-weight: 800; color: #0a66c2; }
   .scores { display: flex; gap: 16px; flex-wrap: wrap; }
   .score { flex: 1; min-width: 200px; text-align: center; background: #eef4fb;
     border-radius: 12px; padding: 18px; }
@@ -27,7 +39,7 @@
   .proof { color: #137333; font-weight: 600; }
   .noproof { color: #b3261e; font-weight: 600; }
   li { margin: 6px 0; }
-  #result { display: none; }
+  .hidden { display: none; }
   .telugu { background: #fff8e1; border-radius: 10px; padding: 14px; }
 </style>
 </head>
@@ -37,30 +49,48 @@
   <p>Skill cheppadam kaadhu, proof chupinchadam — claiming a skill is not enough, show the proof.</p>
 </header>
 <main>
-  <div class="card">
-    <label>Resume text</label>
-    <textarea id="resume">J Giridhar — Aspiring Data Analyst
-Skills: Python, SQL, Microsoft Excel, Microsoft Power BI, HTML, CSS, Java, Git
-Project: Retail Sales &amp; Profit Analysis — analysed 9,994 retail orders using Python, SQL, Excel and Power BI. 11 SQL queries, Python charts, Excel summary workbook.
-Certifications: Data Analysis with Python, Programming in Python, Java Programming</textarea>
 
-    <label>Job description</label>
-    <textarea id="jd">Data Analyst Intern, Bengaluru. Strong Python and SQL skills. Build dashboards in Power BI, prepare reports in Excel, present insights. Statistics and data analysis required. Communication skills a plus. Git and machine learning basics an advantage.</textarea>
+  <!-- STEP 1: Upload resume first -->
+  <div class="card" id="step1">
+    <h2><span class="step">1</span> Mundu nee resume upload chey</h2>
+    <div class="upload" onclick="document.getElementById('file').click()">
+      📄 <b>Resume PDF / TXT upload chey</b><br>
+      <small>Click chesi file select chey</small>
+      <input type="file" id="file" accept=".pdf,.txt" class="hidden">
+    </div>
+    <p id="fileName"></p>
+    <label>Leda resume text ikkada paste chey</label>
+    <textarea id="resume" placeholder="Resume text paste chey..."></textarea>
+    <button onclick="readResume()">Resume Analyse Chey →</button>
+  </div>
 
+  <!-- STEP 2: Related roles from the resume -->
+  <div class="card hidden" id="step2">
+    <h2><span class="step">2</span> Nee resume ki related roles</h2>
+    <p>Resume lo dorikina skills:</p>
+    <div id="skillChips"></div>
+    <p>Ee skills batti neeku suit ayye roles ivvi. Okati select chey:</p>
+    <div class="roles" id="roleCards"></div>
+  </div>
+
+  <!-- STEP 3: Job + proof check -->
+  <div class="card hidden" id="step3">
+    <h2><span class="step">3</span> Job tho compare chesi proof check chey</h2>
+    <label>Job description (select chesina role batti auto ga vachindi, marchukovachu)</label>
+    <textarea id="jd"></textarea>
     <label>GitHub username (proof check kosam)</label>
     <input id="github" value="Giridharj2004">
-
     <label>Company mode</label>
     <select id="company">
       <option value="startup">Startup</option>
       <option value="tcs">TCS</option>
       <option value="amazon">Amazon</option>
     </select>
-
     <button onclick="analyse()">Check My Proof Score</button>
   </div>
 
-  <div class="card" id="result">
+  <!-- RESULT -->
+  <div class="card hidden" id="result">
     <div class="scores">
       <div class="score"><div class="num" id="matchScore">–</div>Match Score</div>
       <div class="score"><div class="num" id="proofScore">–</div>Proof Score</div>
@@ -99,12 +129,52 @@ const HINTS = {
   "javascript":["javascript",".js"], "git":["github"], "aws":["aws"],
   "communication":[]
 };
+const ROLES = [
+  {name:"Data Analyst", skills:["python","sql","excel","power bi","data analysis","statistics"],
+   jd:"Data Analyst Intern, Bengaluru. Strong Python and SQL skills. Build dashboards in Power BI, prepare reports in Excel, present insights. Statistics and data analysis required. Communication skills a plus. Git and machine learning basics an advantage."},
+  {name:"ML Intern", skills:["python","machine learning","statistics","sql"],
+   jd:"Machine Learning Intern. Python, machine learning models, statistics and SQL required. Build and evaluate prediction models, clean data, present results. Communication skills a plus."},
+  {name:"Frontend Developer", skills:["html","css","javascript","git"],
+   jd:"Frontend Developer Intern. HTML, CSS and JavaScript required. Build responsive web pages, use Git for version control. Communication skills a plus."},
+  {name:"Java Developer", skills:["java","sql","git"],
+   jd:"Java Developer Intern. Core Java and SQL required. Build backend features, use Git, write clean code. Communication skills a plus."},
+  {name:"Business Analyst", skills:["excel","sql","power bi","communication","data analysis"],
+   jd:"Business Analyst Intern. Excel, SQL and Power BI required. Analyse business data, build dashboards, communicate insights to stakeholders."}
+];
 const TIPS = {
   tcs:"TCS style: certifications + academics strong ga chupinchu, formal summary pettu.",
   amazon:"Amazon style: numbers tho results chupinchu (STAR format), ownership examples pettu.",
   startup:"Startup style: GitHub projects + demo links mundu pettu, speed ga nerchukuntav ani chupinchu."
 };
 const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
+let claimedSkills = [];
+
+// ---- Step 1: file upload (PDF via pdf.js, TXT direct) ----
+document.getElementById("file").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById("fileName").textContent = "📄 " + file.name + " — chaduvuthunna...";
+  try {
+    let text = "";
+    if (file.name.toLowerCase().endsWith(".pdf")) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map(it => it.str).join(" ") + "\n";
+      }
+    } else {
+      text = await file.text();
+    }
+    document.getElementById("resume").value = text.trim();
+    document.getElementById("fileName").textContent = "✅ " + file.name + " read ayindi. Ippudu 'Resume Analyse Chey' click chey.";
+  } catch(err) {
+    document.getElementById("fileName").textContent =
+      "⚠️ File read avvaledu (" + err.message + "). Resume text paste chey.";
+  }
+});
 
 function extract(text){
   text = text.toLowerCase();
@@ -112,6 +182,37 @@ function extract(text){
     SKILLS[s].some(a => new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(text)));
 }
 
+// ---- Step 2: related roles from resume skills ----
+function readResume(){
+  const text = document.getElementById("resume").value.trim();
+  if (!text) { alert("Mundu resume upload chey leda text paste chey"); return; }
+  claimedSkills = extract(text);
+  document.getElementById("skillChips").innerHTML =
+    claimedSkills.length
+      ? claimedSkills.map(s => `<span class="chip">${title(s)}</span>`).join("")
+      : "Skills emi dorakaledu — resume text check chey";
+  const ranked = ROLES.map(r => {
+    const hit = r.skills.filter(s => claimedSkills.includes(s)).length;
+    return {...r, pct: Math.round(100 * hit / r.skills.length)};
+  }).sort((a,b) => b.pct - a.pct);
+  document.getElementById("roleCards").innerHTML = ranked.map((r,i) =>
+    `<div class="role" onclick="selectRole(${i}, this)" data-jd="${encodeURIComponent(r.jd)}">
+       <div class="pct">${r.pct}%</div><b>${r.name}</b><br>
+       <small>${r.skills.map(title).join(" • ")}</small></div>`).join("");
+  window._ranked = ranked;
+  document.getElementById("step2").classList.remove("hidden");
+  document.getElementById("step2").scrollIntoView({behavior:"smooth"});
+}
+
+function selectRole(i, el){
+  document.querySelectorAll(".role").forEach(r => r.classList.remove("selected"));
+  el.classList.add("selected");
+  document.getElementById("jd").value = window._ranked[i].jd;
+  document.getElementById("step3").classList.remove("hidden");
+  document.getElementById("step3").scrollIntoView({behavior:"smooth"});
+}
+
+// ---- Step 3: proof check ----
 async function fetchProof(username){
   const repos = await (await fetch(
     `https://api.github.com/users/${username}/repos?per_page=100`)).json();
@@ -131,12 +232,12 @@ async function fetchProof(username){
 }
 
 async function analyse(){
-  const resume = document.getElementById("resume").value;
   const jd = document.getElementById("jd").value;
   const user = document.getElementById("github").value.trim();
   const company = document.getElementById("company").value;
-
-  const claimed = extract(resume), required = extract(jd);
+  const claimed = claimedSkills.length ? claimedSkills
+    : extract(document.getElementById("resume").value);
+  const required = extract(jd);
   const matched = required.filter(s => claimed.includes(s));
   const missing = required.filter(s => !claimed.includes(s));
   const match = required.length ? Math.round(100 * matched.length / required.length) : 0;
@@ -147,14 +248,13 @@ async function analyse(){
 
   const proof = {};
   for (const s of claimed) {
-    const hit = repos.find(r => (HINTS[s]||[s]).some(h => r.hay.includes(h)));
-    proof[s] = hit ? hit : null;
+    proof[s] = repos.find(r => (HINTS[s]||[s]).some(h => r.hay.includes(h))) || null;
   }
   const proven = claimed.filter(s => proof[s]);
   const unproven = claimed.filter(s => !proof[s]);
   const proofScore = claimed.length ? Math.round(100 * proven.length / claimed.length) : 0;
 
-  document.getElementById("result").style.display = "block";
+  document.getElementById("result").classList.remove("hidden");
   document.getElementById("matchScore").textContent = match + "%";
   document.getElementById("proofScore").textContent = proofScore + "%";
   document.getElementById("proofList").innerHTML = claimed.map(s =>
