@@ -4,11 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ProofResume AI — Skill cheppadam kaadhu, proof chupinchadam</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">let _rating = 0;
+function rate(n){
+  _rating = n;
+  document.querySelectorAll("#stars span").forEach((s,i) =>
+    s.style.color = i < n ? "#f5a623" : "#ccc");
+}
+function submitReview(){
+  if (!_rating) { alert("Please select a star rating first."); return; }
+  const c = document.getElementById("reviewComment").value.trim();
+  document.getElementById("reviewThanks").textContent =
+    "Thank you for your review! You rated us " + _rating + "/5 stars. 🙏" +
+    (c ? " Your review: " + c : "");
+}
+</script>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: #f4f2ee; color: #1c1c1c; }
-  header { background: #0a66c2; color: #fff; padding: 28px 20px; text-align: center; }
+  header { background: linear-gradient(135deg,#0f2027,#203a43,#2c5364); border-bottom: 3px solid #d4af37; color: #fff; padding: 28px 20px; text-align: center; }
   header h1 { margin: 0; font-size: 34px; }
   header p { margin: 8px 0 0; opacity: .92; }
   main { max-width: 920px; margin: 24px auto; padding: 0 16px 40px; }
@@ -46,7 +59,7 @@
 <body>
 <header>
   <h1>🩺 ProofResume AI</h1>
-  <p>Claiming a skill is not enough. Show the proof.</p>
+  <p>Claiming a skill is not enough. Show the proof.</p><p>✨ Premium Resume Proof Checker ✨</p>
 </header>
 <main>
 
@@ -107,8 +120,20 @@
     <p id="companyTip"></p>
     <h3>Simple explanation</h3>
     <p class="telugu" id="telugu"></p>
+    <h3>⭐ Review</h3>
+    <p>How was your experience with ProofResume AI?</p>
+    <div id="stars" style="font-size:32px; cursor:pointer; color:#ccc;">
+      <span onclick="rate(1)">★</span><span onclick="rate(2)">★</span><span onclick="rate(3)">★</span><span onclick="rate(4)">★</span><span onclick="rate(5)">★</span>
+    </div>
+    <textarea id="reviewComment" placeholder="Your review (optional) — what did you like? What should we improve?" style="min-height:70px;"></textarea>
+    <button onclick="submitReview()">Submit Review</button>
+    <p id="reviewThanks"></p>
   </div>
 </main>
+<footer style="text-align:center; padding:24px; color:#555;">
+  🩺 <b>ProofResume AI</b> — Premium Edition<br>
+  Developed by <b style="color:#b8860b;">Giridhar</b> ❤️
+</footer>
 
 <script>
 const SKILLS = {

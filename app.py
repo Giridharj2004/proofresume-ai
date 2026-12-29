@@ -7,6 +7,8 @@ Deploy free:  share.streamlit.io (connect this GitHub repo, main file app.py)
 """
 
 import io
+import os
+from datetime import datetime
 
 import streamlit as st
 
@@ -56,6 +58,27 @@ COMPANY_TIPS = {
 }
 
 
+DATA_FILE = "proofresume_data.xlsx"
+
+
+def save_to_excel(sheet, row):
+    """Append one row to an Excel sheet, creating the workbook if needed."""
+    from openpyxl import Workbook, load_workbook
+
+    if os.path.exists(DATA_FILE):
+        wb = load_workbook(DATA_FILE)
+    else:
+        wb = Workbook()
+        wb.remove(wb.active)
+    if sheet not in wb.sheetnames:
+        ws = wb.create_sheet(sheet)
+        ws.append(list(row.keys()))
+    else:
+        ws = wb[sheet]
+    ws.append(list(row.values()))
+    wb.save(DATA_FILE)
+
+
 def read_uploaded_resume(uploaded):
     if uploaded.name.lower().endswith(".pdf"):
         try:
@@ -69,8 +92,52 @@ def read_uploaded_resume(uploaded):
 
 
 st.set_page_config(page_title="ProofResume AI", page_icon="🩺", layout="centered")
-st.title("🩺 ProofResume AI")
-st.caption("Claiming a skill is not enough. Show the proof.")
+st.markdown(
+    """
+    <style>
+    .stApp { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); }
+    .stApp, .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3 {
+        color: #f5f7fa !important;
+    }
+    div[data-testid="stMetric"] {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(212,175,55,0.55);
+        border-radius: 14px; padding: 14px;
+    }
+    .stButton > button {
+        background: linear-gradient(90deg, #d4af37, #f5d76e);
+        color: #1c1c1c !important; font-weight: 700; border: 0;
+        border-radius: 24px; padding: 10px 28px;
+    }
+    .premium-hero {
+        text-align: center; padding: 34px 18px; margin-bottom: 10px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(212,175,55,0.55);
+        border-radius: 20px;
+    }
+    .premium-hero h1 { font-size: 44px; margin: 0; letter-spacing: 1px; }
+    .premium-hero .gold { color: #f5d76e; }
+    .premium-hero p { opacity: .9; margin: 10px 0 0; }
+    .premium-footer {
+        text-align: center; margin-top: 42px; padding: 20px;
+        border-top: 1px solid rgba(212,175,55,0.4); opacity: .95;
+    }
+    .premium-footer .gold { color: #f5d76e; font-weight: 700; }
+    </style>
+    <div class="premium-hero">
+      <h1>🩺 ProofResume <span class="gold">AI</span></h1>
+      <p>Claiming a skill is not enough. Show the proof.</p>
+      <p>✨ Premium Resume Proof Checker ✨</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+with st.sidebar:
+    st.markdown("## 🩺 ProofResume AI")
+    st.markdown("✨ Premium Edition")
+    st.markdown("---")
+    st.markdown("**Developed by Giridhar**")
+    st.caption("Python • Streamlit • GitHub Proof Checker")
 
 # ------------------------------------------------ Step 1: upload resume ---
 st.header("Step 1 — Upload your resume first")
@@ -128,6 +195,19 @@ if "claimed" in st.session_state:
                 st.session_state["resume_text"], jd_text, github_user or None, company
             )
 
+        save_to_excel("Analyses", {
+            "Date & Time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "GitHub Username": github_user,
+            "Role": selected["name"],
+            "Company Mode": company,
+            "Match Score %": r["match_score"],
+            "Proof Score %": r["proof_score"],
+            "Claimed Skills": ", ".join(r["claimed"]),
+            "Proven Skills": ", ".join(r["proven"]),
+            "Unproven Skills": ", ".join(r["unproven"]),
+            "Missing Skills": ", ".join(r["missing"]),
+        })
+
         col1, col2 = st.columns(2)
         col1.metric("Match Score", f"{r['match_score']}%")
         col2.metric("Proof Score", f"{r['proof_score']}%")
@@ -178,3 +258,47 @@ if "claimed" in st.session_state:
         else:
             explanation += "All skills have proof. Excellent!"
         st.info(explanation)
+
+        st.subheader("⭐ Review")
+        st.write("How was your experience with ProofResume AI?")
+        rating = st.feedback("stars", key="review_stars")
+        comment = st.text_area(
+            "Your review (optional)",
+            placeholder="What did you like? What should we improve?",
+            key="review_comment",
+        )
+        if st.button("Submit Review"):
+            if rating is None:
+                st.warning("Please select a star rating first.")
+            else:
+                save_to_excel("Reviews", {
+                    "Date & Time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "GitHub Username": github_user,
+                    "Rating (out of 5)": rating + 1,
+                    "Review": comment.strip(),
+                })
+                st.success(
+                    f"Thank you for your review! You rated us {rating + 1}/5 stars. 🙏"
+                )
+                if comment.strip():
+                    st.write(f"Your review: {comment.strip()}")
+
+        if os.path.exists(DATA_FILE):
+            with open(DATA_FILE, "rb") as f:
+                st.download_button(
+                    "📥 Download all data (Excel)",
+                    f.read(),
+                    file_name="proofresume_data.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+
+
+st.markdown(
+    """
+    <div class="premium-footer">
+      🩺 <b>ProofResume AI</b> — Premium Edition<br>
+      Developed by <span class="gold">Giridhar</span> ❤️
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
