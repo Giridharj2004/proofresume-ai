@@ -1,367 +1,1839 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ProofResume AI — Skill cheppadam kaadhu, proof chupinchadam</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">let _rating = 0;
-function rate(n){
-  _rating = n;
-  document.querySelectorAll("#stars span").forEach((s,i) =>
-    s.style.color = i < n ? "#f5a623" : "#ccc");
-}
-function submitReview(){
-  if (!_rating) { alert("Please select a star rating first."); return; }
-  const c = document.getElementById("reviewComment").value.trim();
-  document.getElementById("reviewThanks").textContent =
-    "Thank you for your review! You rated us " + _rating + "/5 stars. 🙏" +
-    (c ? " Your review: " + c : "");
-}
-const TOOL_URL = "https://giridharj2004.github.io/proofresume-ai/";
-function shareTool(){
-  const data = {title:"ProofResume AI", text:"Check your resume Proof Score — claiming a skill is not enough, show the proof! Developed by Giridhar", url:TOOL_URL};
-  if (navigator.share) navigator.share(data);
-  else { navigator.clipboard.writeText(TOOL_URL); alert("Link copied! Ekkadaina paste chesi share chey."); }
-}
-function whatsappShare(){
-  const r = window._report;
-  const text = r
-    ? `🩺 ProofResume AI\nMy Match Score: ${r.match}% | Proof Score: ${r.proofScore}%\n${r.verdict}\nCheck yours: ${TOOL_URL}`
-    : `🩺 ProofResume AI — Check your resume Proof Score! ${TOOL_URL}`;
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-}
-function downloadReport(){
-  const r = window._report;
-  if (!r) { alert("Mundu resume analyse chey"); return; }
-  const lines = [
-    "ProofResume AI — Report", "Developed by Giridhar", "",
-    `Match Score: ${r.match}%`, `Proof Score: ${r.proofScore}%`, "",
-    r.verdict, "",
-    "Claimed skills: " + r.claimed.map(title).join(", "),
-    "Proven skills: " + (r.proven.map(title).join(", ") || "None"),
-    "No proof: " + (r.unproven.map(title).join(", ") || "None"),
-    "Missing keywords: " + (r.missing.map(title).join(", ") || "None"), "",
-    "Keyword fixes:",
-    ...r.missing.map(s => `- ${title(s)}: add in Skills section and one project bullet`),
-    ...r.unproven.map(s => `- ${title(s)}: add GitHub project proof or remove the skill`),
-    "", "Tool: " + TOOL_URL
-  ];
-  const blob = new Blob([lines.join("\n")], {type:"text/plain"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "proofresume_report.txt"; a.click();
-}
-</script>
+<title>ProofResume AI 2.0 — Don't Just Claim Skills. Prove Them.</title>
+<meta name="description" content="AI-powered resume intelligence that verifies skills against real GitHub project evidence, analyses job compatibility, identifies skill gaps and helps candidates become job-ready. Developed by Giridhar.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L85 20 V50 C85 75 68 90 50 97 C32 90 15 75 15 50 V20 Z' fill='%232563eb'/%3E%3Cpath d='M32 52 L45 65 L70 38' stroke='white' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <style>
-  * { box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: #f4f2ee; color: #1c1c1c; }
-  header { background: linear-gradient(135deg,#0f2027,#203a43,#2c5364); border-bottom: 3px solid #d4af37; color: #fff; padding: 28px 20px; text-align: center; }
-  header h1 { margin: 0; font-size: 34px; }
-  header p { margin: 8px 0 0; opacity: .92; }
-  main { max-width: 920px; margin: 24px auto; padding: 0 16px 40px; }
-  .card { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 18px;
-          box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-  .step { display: inline-block; background: #0a66c2; color: #fff; border-radius: 50%;
-    width: 28px; height: 28px; line-height: 28px; text-align: center; font-weight: 700; margin-right: 8px; }
-  label { font-weight: 600; display: block; margin: 12px 0 6px; }
-  textarea, input, select { width: 100%; padding: 10px; border: 1px solid #ccc;
-    border-radius: 8px; font-size: 15px; }
-  textarea { min-height: 110px; }
-  button { background: #0a66c2; color: #fff; border: 0; border-radius: 24px;
-    padding: 13px 30px; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 16px; }
-  button:hover { background: #084d92; }
-  .upload { border: 2px dashed #0a66c2; border-radius: 12px; padding: 26px;
-    text-align: center; cursor: pointer; background: #eef4fb; }
-  .chip { display: inline-block; background: #eef4fb; color: #0a66c2; border: 1px solid #bcd6f2;
-    border-radius: 16px; padding: 5px 13px; margin: 4px; font-weight: 600; }
-  .roles { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
-  .role { flex: 1; min-width: 180px; border: 2px solid #ddd; border-radius: 12px;
-    padding: 16px; cursor: pointer; text-align: center; }
-  .role:hover, .role.selected { border-color: #0a66c2; background: #eef4fb; }
-  .role .pct { font-size: 26px; font-weight: 800; color: #0a66c2; }
-  .scores { display: flex; gap: 16px; flex-wrap: wrap; }
-  .score { flex: 1; min-width: 200px; text-align: center; background: #eef4fb;
-    border-radius: 12px; padding: 18px; }
-  .score .num { font-size: 44px; font-weight: 800; color: #0a66c2; }
-  .proof { color: #137333; font-weight: 600; }
-  .noproof { color: #b3261e; font-weight: 600; }
-  li { margin: 6px 0; }
-  .hidden { display: none; }
-  .telugu { background: #fff8e1; border-radius: 10px; padding: 14px; }
+:root{
+  --bg:#050914; --bg2:#0a1128; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+  --border:rgba(148,163,255,.22); --text:#eef2ff; --muted:#9aa7c7;
+  --blue:#3b82f6; --violet:#8b5cf6; --cyan:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  --grad:linear-gradient(92deg,#3b82f6,#8b5cf6 55%,#22d3ee);
+  --shadow:0 18px 50px rgba(0,0,0,.45); --radius:18px;
+}
+html[data-theme="light"]{
+  --bg:#eef2fb; --bg2:#e2e9f9; --card:rgba(255,255,255,.78); --card2:rgba(255,255,255,.95);
+  --border:rgba(59,90,200,.25); --text:#101a33; --muted:#4c5a7d; --shadow:0 18px 40px rgba(60,80,160,.18);
+}
+*{box-sizing:border-box;font-family:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);background:
+  radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.35),transparent 60%),
+  radial-gradient(800px 500px at -10% 20%,rgba(34,211,238,.22),transparent 60%),
+  linear-gradient(160deg,var(--bg),var(--bg2) 60%,var(--bg));min-height:100vh}
+a{color:var(--cyan)}
+button{cursor:pointer}
+.btn{background:var(--grad);color:#fff;border:0;border-radius:999px;padding:12px 26px;
+  font-size:15px;font-weight:700;transition:.2s;box-shadow:0 8px 24px rgba(99,102,241,.35)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border);box-shadow:none}
+.btn.green{background:linear-gradient(92deg,#059669,#25d366)}
+.btn.small{padding:8px 16px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:12px;
+  background:var(--card2);color:var(--text);font-size:15px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+textarea{min-height:110px;resize:vertical}
+label{font-weight:600;display:block;margin:14px 0 6px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;margin-bottom:20px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.chip{display:inline-block;background:rgba(59,130,246,.16);border:1px solid var(--border);
+  border-radius:999px;padding:5px 13px;margin:4px;font-weight:600;font-size:13px}
+.chip.miss{background:rgba(248,113,113,.14)} .chip.ok{background:rgba(52,211,153,.15)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.hidden{display:none!important}
+/* layout */
+#topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:14px;
+  padding:12px 20px;background:var(--card);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.3px}
+.logo .shield{width:36px;height:36px;border-radius:10px;background:var(--grad);
+  display:grid;place-items:center;font-size:19px;color:#fff}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#topbar .spacer{flex:1}
+.icon-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);
+  border-radius:12px;padding:9px 14px;font-weight:700}
+#layout{display:flex;align-items:flex-start;max-width:1440px;margin:0 auto}
+#sidebar{position:sticky;top:65px;width:248px;flex:0 0 248px;padding:18px 12px;
+  max-height:calc(100vh - 65px);overflow:auto;transition:.25s}
+#sidebar.collapsed{width:64px;flex-basis:64px}
+#sidebar.collapsed .nav-label,#sidebar.collapsed .side-foot{display:none}
+.nav-item{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;
+  border:1px solid transparent;color:var(--text);padding:11px 13px;border-radius:12px;
+  font-size:14.5px;font-weight:600;margin-bottom:3px;transition:.15s}
+.nav-item:hover{background:var(--card2)}
+.nav-item.active{background:linear-gradient(92deg,rgba(59,130,246,.28),rgba(139,92,246,.28));
+  border-color:var(--border)}
+.side-foot{margin-top:22px;padding:14px;border:1px solid var(--border);border-radius:14px;
+  background:var(--card);font-size:13px;text-align:center}
+main{flex:1;min-width:0;padding:26px 22px 70px}
+section.page{display:none;animation:fade .35s ease}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;margin:14px 0}
+h2{font-size:clamp(24px,3.4vw,34px);margin:6px 0 8px}
+h3{margin:20px 0 8px}
+.hero{text-align:center;padding:52px 24px 40px}
+.hero p.lead{font-size:18px;color:var(--muted);max-width:760px;margin:0 auto 26px}
+.grid{display:grid;gap:16px}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.feature{transition:.2s}.feature:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.feature .ico{font-size:30px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:st}
+.stepbox{text-align:center}.stepbox .n{width:40px;height:40px;margin:0 auto 10px;border-radius:50%;
+  background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:900}
+details{border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-bottom:10px;background:var(--card)}
+summary{font-weight:700;cursor:pointer}
+/* scores */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.score-ring{text-align:center;padding:18px 10px;border-radius:16px;background:var(--card2);
+  border:1px solid var(--border);cursor:pointer;transition:.2s}
+.score-ring:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.ring{width:104px;height:104px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--blue) calc(var(--p)*1%),rgba(148,163,255,.18) 0)}
+.ring>div{width:80px;height:80px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;
+  font-size:24px;font-weight:900}
+.bar{height:12px;border-radius:99px;background:rgba(148,163,255,.18);overflow:hidden;margin:6px 0 14px}
+.bar>div{height:100%;border-radius:99px;background:var(--grad);transition:width .8s ease}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.b-strong{background:rgba(52,211,153,.2);color:var(--green)}
+.b-mod{background:rgba(34,211,238,.18);color:var(--cyan)}
+.b-lim{background:rgba(251,191,36,.18);color:var(--amber)}
+.b-none{background:rgba(248,113,113,.16);color:var(--red)}
+.upload{border:2px dashed var(--blue);border-radius:16px;padding:34px 18px;text-align:center;
+  cursor:pointer;background:rgba(59,130,246,.08);transition:.2s}
+.upload:hover,.upload.drag{background:rgba(139,92,246,.16);border-color:var(--violet)}
+.role{border:2px solid var(--border);border-radius:16px;padding:18px;text-align:center;cursor:pointer;background:var(--card2)}
+.role:hover,.role.selected{border-color:var(--cyan)}
+.role .pct{font-size:30px;font-weight:900}
+.toggle-row{display:flex;justify-content:space-between;gap:14px;align-items:center;
+  padding:13px 0;border-bottom:1px solid var(--border)}
+.switch{position:relative;width:52px;height:28px;flex:0 0 52px}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch span{position:absolute;inset:0;border-radius:99px;background:rgba(148,163,255,.3);transition:.2s}
+.switch span:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;
+  background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked+span{background:var(--grad)}
+.switch input:checked+span:after{left:27px}
+/* builder preview templates */
+#resumePreview{background:#fff;color:#111;border-radius:8px;padding:34px;min-height:520px;
+  box-shadow:var(--shadow);font-size:14.5px;line-height:1.55}
+#resumePreview h1{font-size:28px;margin:0;color:#111}
+#resumePreview h4{margin:18px 0 6px;font-size:14px;letter-spacing:1.4px;text-transform:uppercase}
+#resumePreview ul{margin:4px 0;padding-left:20px}
+#resumePreview.tpl-modern{border-top:10px solid #2563eb}
+#resumePreview.tpl-modern h4{color:#2563eb}
+#resumePreview.tpl-ats{font-family:Georgia,serif}
+#resumePreview.tpl-fresher{border-left:10px solid #8b5cf6}
+#resumePreview.tpl-technical{background:#0d1526;color:#e6edff}
+#resumePreview.tpl-technical h1{color:#fff}#resumePreview.tpl-technical h4{color:#22d3ee}
+#resumePreview.tpl-data{border-top:10px solid #059669}#resumePreview.tpl-data h4{color:#059669}
+#resumePreview.tpl-ai{background:linear-gradient(180deg,#171233,#fff 30%)}
+#resumePreview.tpl-ai h4{color:#7c3aed}
+mark.add{background:rgba(52,211,153,.4);border-radius:4px;padding:0 3px}
+mark.del{background:rgba(248,113,113,.35);text-decoration:line-through;border-radius:4px;padding:0 3px}
+/* chat */
+#chatFab{position:fixed;right:20px;bottom:20px;z-index:80;width:62px;height:62px;border-radius:50%;
+  border:0;background:var(--grad);color:#fff;font-size:27px;box-shadow:var(--shadow)}
+#chatBox{position:fixed;right:20px;bottom:94px;z-index:80;width:min(390px,92vw);height:520px;
+  max-height:76vh;display:none;flex-direction:column;background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+#chatBox.open{display:flex}
+#chatHead{padding:15px 18px;background:var(--grad);color:#fff;font-weight:800}
+#chatMsgs{flex:1;overflow:auto;padding:14px}
+.msg{max-width:86%;padding:10px 13px;border-radius:15px;margin-bottom:10px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.msg.bot{background:var(--card2);border:1px solid var(--border)}
+.msg.user{background:linear-gradient(92deg,#2563eb,#7c3aed);color:#fff;margin-left:auto}
+#chatInputRow{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+/* toast */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:120;text-align:center}
+.toast{background:#101a33;color:#fff;border:1px solid var(--cyan);padding:13px 22px;border-radius:999px;
+  margin-top:8px;box-shadow:var(--shadow);animation:fade .3s;font-weight:600}
+.stars{font-size:36px;cursor:pointer;color:#5b6b8f;letter-spacing:4px}
+footer{text-align:center;padding:36px 18px;color:var(--muted);border-top:1px solid var(--border)}
+.kbd{font-size:12px;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+@media(max-width:900px){
+  #sidebar{position:fixed;left:0;top:65px;z-index:55;background:var(--bg2);height:calc(100vh - 65px);
+    transform:translateX(-105%);box-shadow:var(--shadow)}
+  #sidebar.open{transform:none}
+  #sidebar.collapsed{width:248px;flex-basis:248px}
+  #sidebar.collapsed .nav-label{display:inline}
+  main{padding:20px 14px 70px}
+}
+@media print{
+  #topbar,#sidebar,#chatFab,#chatBox,#toasts,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+  main{padding:0}
+  section.page{display:none!important}
+  section.page.printing{display:block!important}
+  .card{box-shadow:none;border:1px solid #ccc;background:#fff;color:#000;backdrop-filter:none}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>🩺 ProofResume AI</h1>
-  <p>Claiming a skill is not enough. Show the proof.</p><p>✨ Premium Resume Proof Checker ✨</p>
-  <p><button onclick="shareTool()" style="background:#d4af37;color:#1c1c1c;border:0;border-radius:24px;padding:10px 24px;font-weight:700;cursor:pointer;">🔗 Share This Tool</button>
-  <button onclick="whatsappShare()" style="background:#25d366;color:#fff;border:0;border-radius:24px;padding:10px 24px;font-weight:700;cursor:pointer;">💬 WhatsApp Share</button></p>
+<header id="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <div class="logo"><span class="shield">🛡️</span> ProofResume&nbsp;<span class="grad-text">AI 2.0</span></div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" title="Light / dark mode">🌙</button>
+  <button class="btn small" onclick="shareTool()">🔗 Share</button>
+  <button class="btn small green" onclick="whatsappShare()">💬 WhatsApp</button>
 </header>
-<main>
-
-  <!-- STEP 1: Upload resume first -->
-  <div class="card" id="step1">
-    <h2><span class="step">1</span> Upload your resume first</h2>
-    <div class="upload" onclick="document.getElementById('file').click()">
-      📄 <b>Upload Resume PDF / TXT</b><br>
-      <small>Click to select a file</small>
-      <input type="file" id="file" accept=".pdf,.txt" class="hidden">
-    </div>
-    <p id="fileName"></p>
-    <label>Or paste your resume text here</label>
-    <textarea id="resume" placeholder="Paste resume text..."></textarea>
-    <button onclick="readResume()">Analyse Resume →</button>
-  </div>
-
-  <!-- STEP 2: Related roles from the resume -->
-  <div class="card hidden" id="step2">
-    <h2><span class="step">2</span> Roles related to your resume</h2>
-    <p>Skills found in your resume:</p>
-    <div id="skillChips"></div>
-    <p>Based on these skills, these roles suit you. Select one:</p>
-    <div class="roles" id="roleCards"></div>
-  </div>
-
-  <!-- STEP 3: Job + proof check -->
-  <div class="card hidden" id="step3">
-    <h2><span class="step">3</span> Compare with the job and check proof</h2>
-    <label>Job description (auto-filled from the selected role, you can edit it)</label>
-    <textarea id="jd"></textarea>
-    <label>GitHub username (for proof check)</label>
-    <input id="github" value="Giridharj2004">
-    <label>Company mode</label>
-    <select id="company">
-      <option value="startup">Startup</option>
-      <option value="tcs">TCS</option>
-      <option value="amazon">Amazon</option>
-    </select>
-    <button onclick="analyse()">Check My Proof Score</button>
-  </div>
-
-  <!-- RESULT -->
-  <div class="card hidden" id="result">
-    <div class="scores">
-      <div class="score"><div class="num" id="matchScore">–</div>Match Score</div>
-      <div class="score"><div class="num" id="proofScore">–</div>Proof Score</div>
-    </div>
-    <h3>Proof Checker</h3>
-    <ul id="proofList"></ul>
-    <h3>Missing skills</h3>
-    <ul id="missingList"></ul>
-    <h3>One-Change Simulator</h3>
-    <p id="simulator"></p>
-    <h3>Recruiter 30-Second View</h3>
-    <p id="recruiter"></p>
-    <h3>Company Mode</h3>
-    <p id="companyTip"></p>
-    <h3>Simple explanation</h3>
-    <p class="telugu" id="telugu"></p>
-    <h3>🎯 Ee job ki nee resume match avuthunda?</h3>
-    <p id="verdict" style="font-size:18px;font-weight:700;"></p>
-    <h3>🔑 Keywords — ekkada change cheyali</h3>
-    <ul id="keywordFixes"></ul>
-    <h3>✍️ Job ki set ayye la ready chesina summary</h3>
-    <p class="telugu" id="tailoredSummary"></p>
+<div id="layout">
+<nav id="sidebar" aria-label="Main navigation">
+  <div id="navList"></div>
+  <div class="side-foot">🛡️ <b>ProofResume AI</b><br><span class="muted">Premium Edition</span><br>
+  Developed by <b class="grad-text">Giridhar</b> ❤️</div>
+</nav>
+<main id="main">
+<!-- ============ 1. LANDING / OVERVIEW ============ -->
+<section class="page" id="page-home">
+  <div class="card hero">
+    <span class="chip">✨ Premium Resume Intelligence Platform</span>
+    <h1>Don't Just Claim Skills.<br><span class="grad-text">Prove Them.</span></h1>
+    <p class="lead">AI-powered resume intelligence that verifies skills against real GitHub
+    project evidence, analyses job compatibility, identifies skill gaps and helps
+    candidates become job-ready.</p>
     <p>
-      <button onclick="downloadReport()">📥 Download Report</button>
-      <button onclick="whatsappShare()" style="background:#25d366;">💬 WhatsApp lo Share Chey</button>
-      <button onclick="shareTool()">🔗 Share Tool</button>
+      <button class="btn" onclick="go('analyzer')">📄 Analyze My Resume</button>
+      <button class="btn ghost" onclick="go('demo')">▶️ Explore Live Demo</button>
     </p>
-    <h3>⭐ Review</h3>
-    <p>How was your experience with ProofResume AI?</p>
-    <div id="stars" style="font-size:32px; cursor:pointer; color:#ccc;">
-      <span onclick="rate(1)">★</span><span onclick="rate(2)">★</span><span onclick="rate(3)">★</span><span onclick="rate(4)">★</span><span onclick="rate(5)">★</span>
+    <p class="small muted">100% free • No account needed • Your resume stays in your browser</p>
+  </div>
+
+  <div class="card" id="dashPreview">
+    <h2>📊 Your Job-Readiness Dashboard</h2>
+    <p class="muted" id="dashHint">Analyse a resume and your real scores appear here — nothing is hardcoded.
+    Click any score to see exactly how it was calculated.</p>
+    <div class="scores" id="dashScores"></div>
+    <div class="grid c3" style="margin-top:18px">
+      <div><h3>🧩 Identified skills</h3><div id="dashSkills"><span class="muted">No analysis yet.</span></div></div>
+      <div><h3>⚠️ Missing skills</h3><div id="dashMissing"><span class="muted">—</span></div></div>
+      <div><h3>🎯 Recommended roles</h3><div id="dashRoles"><span class="muted">—</span></div></div>
     </div>
-    <textarea id="reviewComment" placeholder="Your review (optional) — what did you like? What should we improve?" style="min-height:70px;"></textarea>
-    <button onclick="submitReview()">Submit Review</button>
+    <h3>➡️ Recommended next actions</h3>
+    <ul id="dashActions"><li class="muted">Upload your resume in the Resume Analyzer to get personalised actions.</li></ul>
+  </div>
+
+  <h2>Why ProofResume AI?</h2>
+  <div class="grid c3">
+    <div class="card feature"><div class="ico">🛡️</div><h3>Skill Evidence Verification</h3>
+      <p class="muted">We check your public GitHub repositories for real proof behind every claimed skill — Strong, Moderate, Limited or No Public Evidence.</p></div>
+    <div class="card feature"><div class="ico">🎯</div><h3>Job Matching</h3>
+      <p class="muted">Compare your resume with 9 job roles or your own job descriptions, side by side, with missing-keyword guidance.</p></div>
+    <div class="card feature"><div class="ico">📈</div><h3>Transparent Scores</h3>
+      <p class="muted">ATS, readability, keyword coverage, project relevance and readiness — every score explains its own calculation.</p></div>
+    <div class="card feature"><div class="ico">✍️</div><h3>AI Resume Builder</h3>
+      <p class="muted">Edit with live preview, 7 templates, bullet improvement that never invents facts, and print-ready PDF export.</p></div>
+    <div class="card feature"><div class="ico">🎤</div><h3>Interview Simulator</h3>
+      <p class="muted">Mock interviews built from your resume, your target role and your missing skills — with a performance report.</p></div>
+    <div class="card feature"><div class="ico">🗺️</div><h3>Learning Roadmap</h3>
+      <p class="muted">7 to 90-day plans generated from your actual skill gaps, using only free learning resources.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>How ProofResume AI works</h2>
+    <div class="steps">
+      <div class="stepbox"><div class="n">1</div><b>Upload resume</b><p class="muted small">PDF, DOCX or TXT — read locally in your browser.</p></div>
+      <div class="stepbox"><div class="n">2</div><b>Pick a target role</b><p class="muted small">See roles related to your skills, or paste a job description.</p></div>
+      <div class="stepbox"><div class="n">3</div><b>Verify evidence</b><p class="muted small">Add your GitHub username; we check public projects for proof.</p></div>
+      <div class="stepbox"><div class="n">4</div><b>Improve &amp; practise</b><p class="muted small">Keyword fixes, builder, simulator, roadmap and mock interview.</p></div>
+      <div class="stepbox"><div class="n">5</div><b>Download report</b><p class="muted small">A premium printable report with your full action plan.</p></div>
+    </div>
+  </div>
+
+  <div class="grid c2">
+    <div class="card"><h3>👩‍💻 For candidates</h3>
+      <p class="muted">Know exactly which skills recruiters can verify, which keywords to add and where,
+      and what to learn next — before you apply.</p></div>
+    <div class="card"><h3>🧑‍💼 For recruiters</h3>
+      <p class="muted">Compare candidates against a job description, inspect the reasoning behind every
+      score, and shortlist with evidence — final decisions always stay human.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ Frequently asked questions</h2>
+    <details><summary>Is ProofResume AI free?</summary><p class="muted">Yes — 100% free. It runs entirely in your
+      browser on free hosting (GitHub Pages), uses free open-source libraries and the free GitHub public API.
+      No paid APIs, no keys, no account.</p></details>
+    <details><summary>Are the scores official ATS scores?</summary><p class="muted">No. They are transparent
+      estimates from published rules inside the tool (click any score to see them). They are not official
+      ATS scores and never guarantee hiring.</p></details>
+    <details><summary>What if a skill has no GitHub evidence?</summary><p class="muted">It is labelled
+      “No Public Evidence Found” — never “dishonest”. Private repositories, coursework and offline projects
+      can also prove a skill; you can add a portfolio link as extra evidence.</p></details>
+    <details><summary>Is my resume uploaded anywhere?</summary><p class="muted">No. Files are read locally in
+      your browser. The only network call is to GitHub's public API to read public repositories for the
+      username you enter. History is saved only in your browser, only with your consent.</p></details>
+    <details><summary>Do I need an account?</summary><p class="muted">No. Everything works in local/demo mode.
+      Real accounts would need a backend (e.g. Supabase Auth) — see Settings for the honest status.</p></details>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h2>Ready to prove your skills?</h2>
+    <p class="muted">Upload your resume and get your Proof Score in under a minute.</p>
+    <button class="btn" onclick="go('analyzer')">📄 Analyze My Resume</button>
+  </div>
+</section>
+
+<!-- ============ 2. RESUME ANALYZER ============ -->
+<section class="page" id="page-analyzer">
+  <h2>📄 Resume Analyzer</h2>
+  <p class="muted">Step 1 — upload your resume first. PDF, DOCX or TXT, read locally in your browser. Nothing is sent to a server.</p>
+  <div class="card">
+    <div class="upload" id="dropZone">
+      <div style="font-size:40px">📄</div>
+      <b>Drag &amp; drop your resume here, or click to choose</b><br>
+      <span class="muted small">PDF • DOCX • TXT — max 10 MB</span>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt" class="hidden">
+    </div>
+    <p id="fileName" class="small"></p>
+    <label>Or paste your resume text</label>
+    <textarea id="resumeText" placeholder="Paste resume text here..." style="min-height:170px"></textarea>
+    <label>GitHub username (for skill evidence check)</label>
+    <input id="githubUser" value="Giridharj2004" placeholder="e.g. Giridharj2004">
+    <label>Company mode</label>
+    <select id="companyMode">
+      <option value="startup">Startup</option><option value="tcs">TCS</option><option value="amazon">Amazon</option>
+    </select>
+    <p><button class="btn" id="analyseBtn" onclick="runAnalysis()">🔍 Analyse Resume</button>
+    <button class="btn ghost" onclick="go('demo')">Try a demo resume</button></p>
+    <p class="small muted">Scores are transparent estimates from rules shown in the tool — not official ATS scores.</p>
+  </div>
+  <div id="analyzerResult" class="hidden">
+    <div class="card">
+      <h3>📊 Resume scores <span class="muted small">(click a score to see how it is calculated)</span></h3>
+      <div class="scores" id="analyzerScores"></div>
+      <p id="scoreExplain" class="card" style="margin-top:16px"></p>
+    </div>
+    <div class="grid c2">
+      <div class="card"><h3>🧩 Extracted from your resume</h3><div id="extracted"></div></div>
+      <div class="card"><h3>💪 Strengths</h3><ul id="strengths"></ul>
+        <h3>⚠️ Weaknesses &amp; missing information</h3><ul id="weaknesses"></ul>
+        <h3>🎯 Priority actions</h3><ol id="priorityActions"></ol></div>
+    </div>
+    <div class="card"><h3>👁️ Resume preview (extracted text)</h3>
+      <pre id="resumePreviewText" style="white-space:pre-wrap;max-height:320px;overflow:auto" class="small"></pre></div>
+  </div>
+</section>
+
+<!-- ============ 3. JOB MATCHER ============ -->
+<section class="page" id="page-matcher">
+  <h2>🎯 Job Matcher</h2>
+  <p class="muted">Step 2 — roles related to your resume, ranked by compatibility. Select the job you are applying for, or paste your own job descriptions and compare them side by side.</p>
+  <div class="card">
+    <h3>Roles related to your resume</h3>
+    <div class="grid c3" id="roleCards"><p class="muted">Analyse a resume first to see your role compatibility.</p></div>
+  </div>
+  <div class="card">
+    <h3>Job description</h3>
+    <textarea id="jdText" placeholder="Paste the job description here..."></textarea>
+    <p><button class="btn" onclick="matchJD()">🎯 Check Match</button>
+    <button class="btn ghost" onclick="addJDBox()">➕ Add another JD to compare</button></p>
+    <div id="extraJDs" class="grid c2"></div>
+    <div id="jdCompare"></div>
+    <div id="matchResult"></div>
+  </div>
+</section>
+
+<!-- ============ 4. SKILL VERIFICATION ============ -->
+<section class="page" id="page-verify">
+  <h2>🛡️ Skill Verification</h2>
+  <p class="muted">The heart of ProofResume AI: every claimed skill is checked against evidence in public
+  GitHub repositories — names, descriptions, languages and file paths.</p>
+  <div class="card">
+    <label>GitHub username or profile URL</label>
+    <input id="verifyUser" placeholder="Giridharj2004 or https://github.com/Giridharj2004">
+    <label>Portfolio / project link (optional extra evidence)</label>
+    <input id="portfolioLink" placeholder="https://your-portfolio.example.com">
+    <p><button class="btn" id="verifyBtn" onclick="runVerification()">🛡️ Verify My Skills</button></p>
+    <p class="small muted">Uses GitHub's free public API (no key). Missing public evidence never means a
+    candidate is dishonest — private repos and offline work can also prove skills.</p>
+    <div id="verifyResult"></div>
+  </div>
+</section>
+<!-- ============ 5. RESUME BUILDER ============ -->
+<section class="page" id="page-builder">
+  <h2>✍️ AI Resume Builder</h2>
+  <p class="muted">Edit on the left, preview live on the right. Improvements only polish what you wrote — facts are never invented, and you approve every change.</p>
+  <div class="grid c2">
+    <div class="card">
+      <label>Full name</label><input id="bName" placeholder="Your name">
+      <label>Target role</label><input id="bRole" placeholder="Data Analyst">
+      <label>Contact line</label><input id="bContact" placeholder="email • phone • city • GitHub">
+      <label>Professional summary</label><textarea id="bSummary" style="min-height:90px"></textarea>
+      <p><button class="btn small ghost" onclick="generateSummary()">✨ Generate summary from my data</button></p>
+      <label>Skills (comma separated)</label><input id="bSkills">
+      <label>Education (one per line)</label><textarea id="bEducation" style="min-height:70px"></textarea>
+      <label>Projects (one per line)</label><textarea id="bProjects" style="min-height:90px"></textarea>
+      <label>Experience / internships (one per line)</label><textarea id="bExperience" style="min-height:80px"></textarea>
+      <label>Certifications (one per line)</label><textarea id="bCerts" style="min-height:60px"></textarea>
+      <label>Template</label>
+      <select id="bTemplate">
+        <option value="tpl-minimal">Minimal Professional</option>
+        <option value="tpl-modern">Modern Corporate</option>
+        <option value="tpl-ats">ATS-Friendly</option>
+        <option value="tpl-fresher">Graduate Fresher</option>
+        <option value="tpl-technical">Technical Developer</option>
+        <option value="tpl-data">Data Analyst</option>
+        <option value="tpl-ai">AI Engineer</option>
+      </select>
+      <p>
+        <button class="btn small" onclick="importToBuilder()">⬇️ Import analysed resume</button>
+        <button class="btn small ghost" onclick="improveBullets()">✨ Improve bullets</button>
+        <button class="btn small ghost" onclick="printSection('page-builder')">🖨️ Print / Save PDF</button>
+      </p>
+      <p class="small muted">Bullet improvement adds action verbs and clarity only — it never adds
+      experience, skills, numbers or achievements you did not provide.</p>
+    </div>
+    <div><div id="resumePreview" class="tpl-minimal"></div></div>
+  </div>
+</section>
+
+<!-- ============ 6. BEFORE VS AFTER ============ -->
+<section class="page" id="page-beforeafter">
+  <h2>🔀 Before vs After</h2>
+  <p class="muted">See exactly what changed, accept or reject each improvement, and compare estimated scores.</p>
+  <div class="card">
+    <p><button class="btn" onclick="buildComparison()">🔀 Generate comparison from my resume</button></p>
+    <div id="compareResult"><p class="muted">Analyse a resume first, then generate the comparison.</p></div>
+  </div>
+</section>
+
+<!-- ============ 7. INTERVIEW SIMULATOR ============ -->
+<section class="page" id="page-interview">
+  <h2>🎤 Interview Simulator</h2>
+  <p class="muted">Questions are generated from your resume skills, target role and missing skills.
+  Answers are evaluated on relevance and completeness only — never appearance, accent or personality.</p>
+  <div class="card">
+    <div class="grid c3">
+      <div><label>Interview mode</label>
+        <select id="ivMode">
+          <option>HR Interview</option><option>Technical Interview</option>
+          <option>Resume-Based Interview</option><option>Project-Based Interview</option>
+          <option>Job Description-Based Interview</option><option>Data Analyst Interview</option>
+          <option>Python Interview</option><option>SQL Interview</option>
+          <option>Power BI Interview</option><option>AI/ML Interview</option>
+        </select></div>
+      <div><label>Difficulty</label>
+        <select id="ivLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+      <div><label>Questions</label>
+        <select id="ivCount"><option>5</option><option selected>8</option><option>10</option></select></div>
+    </div>
+    <p><button class="btn" onclick="startInterview()">▶️ Start Interview</button>
+    <span class="chip" id="ivTimer">⏱️ 00:00</span></p>
+    <div id="ivArea"></div>
+  </div>
+</section>
+
+<!-- ============ 8. SKILL GAP ============ -->
+<section class="page" id="page-gap">
+  <h2>🧭 Skill Gap Analysis</h2>
+  <p class="muted">The difference between your current skills and your target role requirements.</p>
+  <div class="card">
+    <label>Target role</label><select id="gapRole"></select>
+    <p><button class="btn" onclick="renderGap()">🧭 Analyse My Gap</button></p>
+    <div class="grid c2">
+      <div><canvas id="radar" width="420" height="360" style="max-width:100%"></canvas></div>
+      <div id="gapResult"><p class="muted">Analyse a resume, choose a role, then run the gap analysis.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. LEARNING ROADMAP ============ -->
+<section class="page" id="page-roadmap">
+  <h2>🗺️ Learning Roadmap</h2>
+  <p class="muted">Generated from your actual skill gaps. Every resource below is real and 100% free —
+  freeCodeCamp, MDN, Microsoft Learn, Kaggle Learn, W3Schools, SQLBolt, Python.org. No paid courses.</p>
+  <div class="card">
+    <label>Roadmap length</label>
+    <select id="rmDays"><option>7</option><option>14</option><option selected>30</option><option>60</option><option>90</option></select>
+    <p><button class="btn" onclick="buildRoadmap()">🗺️ Generate My Roadmap</button></p>
+    <div id="roadmapResult"><p class="muted">Run a skill gap analysis first for a personalised plan.</p></div>
+  </div>
+</section>
+
+<!-- ============ 10. SCORE SIMULATOR ============ -->
+<section class="page" id="page-simulator">
+  <h2>🎚️ Score Simulator</h2>
+  <p class="muted">Toggle improvements and see the estimated effect. Simulated scores are estimates and
+  never modify your original resume.</p>
+  <div class="card">
+    <div id="simToggles"></div>
+    <h3>Current readiness <span id="simCurrent">—</span></h3>
+    <div class="bar"><div id="simBarCurrent" style="width:0%"></div></div>
+    <h3>Simulated readiness <span id="simNew">—</span> <span class="badge b-mod" id="simDelta"></span></h3>
+    <div class="bar"><div id="simBarNew" style="width:0%"></div></div>
+    <p id="simAdvice" class="muted"></p>
+  </div>
+</section>
+<!-- ============ 11. RECRUITER PORTAL ============ -->
+<section class="page" id="page-recruiter">
+  <h2>🧑‍💼 Recruiter Portal</h2>
+  <p class="muted">A local workspace — no fake login. Candidate data stays in this browser only.
+  Ranking uses job-related criteria only; final hiring decisions stay with humans.</p>
+  <div class="card">
+    <label>Job description for comparison</label>
+    <textarea id="recJD" placeholder="Paste the job description..."></textarea>
+    <div class="grid c2">
+      <div><label>Candidate name</label><input id="candName" placeholder="Candidate name"></div>
+      <div><label>Candidate GitHub username (optional)</label><input id="candGithub" placeholder="username"></div>
+    </div>
+    <label>Candidate resume text</label>
+    <textarea id="candResume" placeholder="Paste candidate resume text..."></textarea>
+    <p><button class="btn" onclick="addCandidate()">➕ Add Candidate</button>
+    <button class="btn ghost" onclick="exportCandidates()">📥 Export comparison (CSV)</button></p>
+    <div id="candTable"><p class="muted">No candidates yet. Add candidates to compare them against the job description.</p></div>
+  </div>
+</section>
+
+<!-- ============ 12. 30-SECOND VIEW + REPORT ============ -->
+<section class="page" id="page-report">
+  <h2>⚡ Recruiter 30-Second View &amp; Report</h2>
+  <div class="card" id="thirtySec"><p class="muted">Analyse a resume to generate the 30-second candidate summary.</p></div>
+  <div class="card">
+    <h3>⭐ Review ProofResume AI</h3>
+    <p class="muted">How was your experience?</p>
+    <div class="stars" id="stars"><span data-r="1">★</span><span data-r="2">★</span><span data-r="3">★</span><span data-r="4">★</span><span data-r="5">★</span></div>
+    <textarea id="reviewComment" placeholder="Your review (optional) — what did you like? What should we improve?" style="min-height:70px"></textarea>
+    <p><button class="btn small" onclick="submitReview()">Submit Review</button></p>
     <p id="reviewThanks"></p>
   </div>
+  <div class="card no-print">
+    <h3>📥 Premium report</h3>
+    <p>
+      <button class="btn" onclick="printSection('page-report')">🖨️ Print / Save PDF Report</button>
+      <button class="btn ghost" onclick="downloadReport()">📥 Download Report (.txt)</button>
+      <button class="btn green" onclick="whatsappShare()">💬 WhatsApp Share</button>
+      <button class="btn ghost" onclick="shareTool()">🔗 Share Tool</button>
+    </p>
+  </div>
+  <div class="card" id="fullReport"><p class="muted">Your full report appears here after analysis.</p></div>
+</section>
+
+<!-- ============ 13. HISTORY ============ -->
+<section class="page" id="page-history">
+  <h2>🕘 Report History</h2>
+  <p class="muted">Saved only in this browser (localStorage), only with your consent. Delete anytime.</p>
+  <div class="card">
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600">
+      <input type="checkbox" id="consentSave" style="width:auto">
+      I consent to saving my analysis reports in this browser
+    </label>
+    <p><button class="btn small" onclick="saveReport()">💾 Save current analysis</button>
+    <input id="historySearch" placeholder="Search reports..." style="max-width:280px;display:inline-block" oninput="renderHistory()"></p>
+    <canvas id="historyChart" width="720" height="200" style="max-width:100%"></canvas>
+    <div id="historyList"><p class="muted">No saved reports yet.</p></div>
+  </div>
+</section>
+
+<!-- ============ 14. DEMO ============ -->
+<section class="page" id="page-demo">
+  <h2>▶️ Demo Mode</h2>
+  <p class="muted">Sample <b>fictional</b> resumes, clearly labelled DEMO. Explore the full workflow
+  without uploading personal information. Demo results are not real analysis of a real person.</p>
+  <div class="grid c2" id="demoCards"></div>
+</section>
+
+<!-- ============ 15. SETTINGS ============ -->
+<section class="page" id="page-settings">
+  <h2>⚙️ Settings, Privacy &amp; Accounts</h2>
+  <div class="card">
+    <h3>Appearance</h3>
+    <p><button class="btn small ghost" onclick="toggleTheme()">🌙 / ☀️ Toggle light–dark mode</button></p>
+    <h3>Your data</h3>
+    <p class="muted">ProofResume AI 2.0 is a free, client-side tool hosted on GitHub Pages.
+    Your resume is read locally in your browser and is never uploaded to a server or sent to GitHub.
+    The only network calls are: free CDN libraries (pdf.js, mammoth.js) and GitHub's free public API
+    to read <i>public</i> repositories for a username you enter. No API keys, no paid services,
+    no tracking. Saved history and roadmap progress live in your browser's localStorage.</p>
+    <p><button class="btn small ghost" onclick="clearAllData()">🗑️ Delete all my local data</button></p>
+    <h3>Accounts</h3>
+    <p class="muted">There is deliberately <b>no fake login</b> here. Real user accounts (candidate/recruiter,
+    email verification, password reset) require a backend and an auth provider such as Supabase Auth,
+    which cannot run on GitHub Pages alone. Until that backend exists, everything works without an
+    account in local mode — see the README for the backend roadmap and configuration instructions.</p>
+    <h3>Scoring honesty</h3>
+    <p class="muted">All scores are transparent estimates computed from rules displayed in the tool.
+    They are not official ATS scores, not hiring probabilities, and missing public evidence is never
+    treated as dishonesty.</p>
+  </div>
+</section>
+
 </main>
-<footer style="text-align:center; padding:24px; color:#555;">
-  🩺 <b>ProofResume AI</b> — Premium Edition<br>
-  Developed by <b style="color:#b8860b;">Giridhar</b> ❤️
+</div>
+<footer>
+  🛡️ <b>ProofResume AI 2.0</b> — Don't Just Claim Skills. Prove Them.<br>
+  Developed by <b class="grad-text">Giridhar</b> ❤️ • 100% free stack: GitHub Pages, free CDNs, GitHub public API<br>
+  <span class="small">Scores are transparent estimates, not official ATS scores.</span>
 </footer>
 
+<button id="chatFab" onclick="toggleChat()" aria-label="Open ProofResume Assistant">💬</button>
+<div id="chatBox" role="dialog" aria-label="ProofResume Assistant">
+  <div id="chatHead">🤖 ProofResume Assistant
+    <div class="small" style="font-weight:400;opacity:.9">Rule-based assistant using your current analysis — honest, no fabricated facts.</div>
+  </div>
+  <div id="chatMsgs"></div>
+  <div id="chatInputRow">
+    <input id="chatInput" placeholder="Ask: Why is my match score low?" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="btn small" onclick="sendChat()">Send</button>
+  </div>
+</div>
+<div id="toasts"></div>
 <script>
+"use strict";
+/* ================= ProofResume AI 2.0 — 100% free, client-side only =================
+   Free stack: GitHub Pages hosting, pdf.js + mammoth.js free CDNs,
+   GitHub public REST API (no key), system fonts, inline icons. No paid APIs. */
+const TOOL_URL = "https://giridharj2004.github.io/proofresume-ai/";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const title = s => String(s).replace(/\b\w/g, c => c.toUpperCase());
+const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+
 const SKILLS = {
-  "python":["python"], "sql":["sql","mysql","postgresql"],
-  "excel":["excel","microsoft excel"], "power bi":["power bi","powerbi"],
-  "tableau":["tableau"], "machine learning":["machine learning","sklearn"],
+  "python":["python"], "sql":["sql","mysql","postgresql"], "excel":["excel","microsoft excel"],
+  "power bi":["power bi","powerbi"], "tableau":["tableau"],
+  "machine learning":["machine learning","sklearn","scikit-learn"],
+  "deep learning":["deep learning","tensorflow","pytorch","neural network"],
   "data analysis":["data analysis","data analytics","eda"],
-  "statistics":["statistics","statistical"], "java":["java"],
-  "html":["html"], "css":["css"], "javascript":["javascript"],
-  "git":["git","github"], "aws":["aws"], "communication":["communication"]
+  "statistics":["statistics","statistical"], "pandas":["pandas"], "numpy":["numpy"],
+  "java":["java"], "html":["html"], "css":["css"], "javascript":["javascript"],
+  "react":["react","react.js","reactjs"], "node.js":["node.js","nodejs","node"],
+  "git":["git","github"], "aws":["aws","amazon web services"], "azure":["azure"],
+  "communication":["communication"], "data modelling":["data modelling","data modeling","star schema"],
+  "dax":["dax"], "etl":["etl"], "spark":["spark","pyspark"], "docker":["docker"],
+  "rest api":["rest api","restful"], "mongodb":["mongodb"], "leadership":["leadership"]
 };
 const HINTS = {
-  "python":["python",".py"], "sql":["sql","queries"],
-  "excel":["excel",".xlsx","workbook"], "power bi":["power bi","powerbi","dashboard"],
-  "tableau":["tableau"], "machine learning":["machine learning","model","prediction"],
-  "data analysis":["analysis","analytics","eda","insights"],
-  "statistics":["statistics"], "java":["java"], "html":["html"], "css":["css"],
-  "javascript":["javascript",".js"], "git":["github"], "aws":["aws"],
-  "communication":[]
+  "python":["python",".py"], "sql":["sql","queries",".sql"], "excel":["excel",".xlsx","workbook"],
+  "power bi":["power bi","powerbi","dashboard",".pbix"], "tableau":["tableau"],
+  "machine learning":["machine learning","model","prediction","sklearn"],
+  "deep learning":["deep learning","tensorflow","pytorch","neural"],
+  "data analysis":["analysis","analytics","eda","insights"], "statistics":["statistics","statistical"],
+  "pandas":["pandas"], "numpy":["numpy"], "java":["java",".java"], "html":["html",".html"],
+  "css":["css",".css"], "javascript":["javascript",".js"], "react":["react","jsx"],
+  "node.js":["node","express"], "git":["github"], "aws":["aws"], "azure":["azure"],
+  "communication":[], "data modelling":["data model","star schema","modelling"],
+  "dax":["dax"], "etl":["etl","pipeline"], "spark":["spark","pyspark"], "docker":["docker"],
+  "rest api":["api","rest"], "mongodb":["mongodb","mongo"], "leadership":[]
 };
 const ROLES = [
-  {name:"Data Analyst", skills:["python","sql","excel","power bi","data analysis","statistics"],
+  {name:"Data Analyst",skills:["python","sql","excel","power bi","data analysis","statistics"],
    jd:"Data Analyst Intern, Bengaluru. Strong Python and SQL skills. Build dashboards in Power BI, prepare reports in Excel, present insights. Statistics and data analysis required. Communication skills a plus. Git and machine learning basics an advantage."},
-  {name:"ML Intern", skills:["python","machine learning","statistics","sql"],
-   jd:"Machine Learning Intern. Python, machine learning models, statistics and SQL required. Build and evaluate prediction models, clean data, present results. Communication skills a plus."},
-  {name:"Frontend Developer", skills:["html","css","javascript","git"],
-   jd:"Frontend Developer Intern. HTML, CSS and JavaScript required. Build responsive web pages, use Git for version control. Communication skills a plus."},
-  {name:"Java Developer", skills:["java","sql","git"],
-   jd:"Java Developer Intern. Core Java and SQL required. Build backend features, use Git, write clean code. Communication skills a plus."},
-  {name:"Business Analyst", skills:["excel","sql","power bi","communication","data analysis"],
-   jd:"Business Analyst Intern. Excel, SQL and Power BI required. Analyse business data, build dashboards, communicate insights to stakeholders."}
+  {name:"Business Analyst",skills:["excel","sql","power bi","communication","data analysis"],
+   jd:"Business Analyst Intern. Excel, SQL and Power BI required. Analyse business data, build dashboards, communicate insights to stakeholders. Data analysis and communication are essential."},
+  {name:"Python Developer",skills:["python","sql","git","rest api","docker"],
+   jd:"Python Developer. Strong Python, SQL and Git required. Build REST API services, write tests, use Docker. Communication skills a plus."},
+  {name:"Data Engineer",skills:["python","sql","etl","spark","aws"],
+   jd:"Data Engineer. Python and SQL required. Build ETL pipelines with Spark on AWS. Git and data modelling experience preferred."},
+  {name:"AI Engineer",skills:["python","machine learning","deep learning","sql","git"],
+   jd:"AI Engineer. Python, machine learning and deep learning required. Build and deploy models, SQL for data, Git for version control."},
+  {name:"Machine Learning Engineer",skills:["python","machine learning","statistics","sql","docker"],
+   jd:"Machine Learning Engineer. Python, machine learning models, statistics and SQL required. Deploy with Docker, evaluate prediction models."},
+  {name:"Software Developer",skills:["java","javascript","sql","git","html"],
+   jd:"Software Developer. Java or JavaScript, SQL and Git required. Build web applications with HTML and CSS. Communication skills a plus."},
+  {name:"Frontend Developer",skills:["html","css","javascript","react","git"],
+   jd:"Frontend Developer Intern. HTML, CSS, JavaScript and React required. Build responsive web pages, use Git for version control."},
+  {name:"Power BI Developer",skills:["power bi","dax","sql","excel","data modelling"],
+   jd:"Power BI Developer. Power BI, DAX and data modelling required. SQL and Excel for data preparation, build executive dashboards."}
 ];
-const TIPS = {
-  tcs:"TCS style: highlight certifications and academics, use a formal summary.",
+const COMPANY_TIPS = {
+  tcs:"TCS style: highlight certifications and academics, use a formal summary, explain gaps.",
   amazon:"Amazon style: show results with numbers (STAR format), add ownership examples.",
   startup:"Startup style: put GitHub projects and demo links first, show you learn fast."
 };
-const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
-let claimedSkills = [];
+/* Real, free learning resources only — no paid courses. */
+const FREE_RESOURCES = {
+  "python":[["Python.org official tutorial","https://docs.python.org/3/tutorial/"],["freeCodeCamp Python course","https://www.freecodecamp.org/learn/scientific-computing-with-python/"]],
+  "sql":[["SQLBolt interactive lessons","https://sqlbolt.com/"],["W3Schools SQL tutorial","https://www.w3schools.com/sql/"]],
+  "excel":[["Microsoft Learn Excel training","https://support.microsoft.com/en-us/office/excel-video-training-9bc05390-e94c-46af-a5b3-d7c22f6990bb"]],
+  "power bi":[["Microsoft Learn Power BI path","https://learn.microsoft.com/en-us/training/powerplatform/power-bi"]],
+  "dax":[["Microsoft Learn DAX basics","https://learn.microsoft.com/en-us/dax/"]],
+  "machine learning":[["Kaggle Learn Intro to Machine Learning","https://www.kaggle.com/learn/intro-to-machine-learning"],["freeCodeCamp Machine Learning with Python","https://www.freecodecamp.org/learn/machine-learning-with-python/"]],
+  "deep learning":[["Kaggle Learn Intro to Deep Learning","https://www.kaggle.com/learn/intro-to-deep-learning"]],
+  "statistics":[["Kaggle Learn Data Visualization & stats basics","https://www.kaggle.com/learn/data-visualization"],["freeCodeCamp Statistics course","https://www.freecodecamp.org/learn/college-algebra-with-python/"]],
+  "data analysis":[["Kaggle Learn Pandas","https://www.kaggle.com/learn/pandas"],["freeCodeCamp Data Analysis with Python","https://www.freecodecamp.org/learn/data-analysis-with-python/"]],
+  "pandas":[["Kaggle Learn Pandas","https://www.kaggle.com/learn/pandas"]],
+  "html":[["MDN HTML basics","https://developer.mozilla.org/en-US/docs/Learn/HTML"],["freeCodeCamp Responsive Web Design","https://www.freecodecamp.org/learn/2022/responsive-web-design/"]],
+  "css":[["MDN CSS basics","https://developer.mozilla.org/en-US/docs/Learn/CSS"],["W3Schools CSS tutorial","https://www.w3schools.com/css/"]],
+  "javascript":[["MDN JavaScript guide","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"],["freeCodeCamp JavaScript Algorithms","https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/"]],
+  "react":[["React official Learn docs","https://react.dev/learn"],["freeCodeCamp Front End Development Libraries","https://www.freecodecamp.org/learn/front-end-development-libraries/"]],
+  "java":[["W3Schools Java tutorial","https://www.w3schools.com/java/"],["freeCodeCamp Java course search","https://www.freecodecamp.org/news/search/?query=java"]],
+  "git":[["GitHub Skills (free)","https://skills.github.com/"],["freeCodeCamp Git course search","https://www.freecodecamp.org/news/search/?query=git"]],
+  "aws":[["AWS Skill Builder free training","https://skillbuilder.aws/"]],
+  "azure":[["Microsoft Learn Azure fundamentals","https://learn.microsoft.com/en-us/training/paths/azure-fundamentals/"]],
+  "tableau":[["Tableau free training videos","https://www.tableau.com/learn/training"]],
+  "etl":[["Microsoft Learn data engineering","https://learn.microsoft.com/en-us/training/paths/data-engineer-azure/"]],
+  "spark":[["Kaggle Learn / Databricks free Spark docs","https://spark.apache.org/docs/latest/"]],
+  "docker":[["Docker official Get Started (free)","https://docs.docker.com/get-started/"]],
+  "communication":[["freeCodeCamp communication articles","https://www.freecodecamp.org/news/search/?query=communication+skills"]],
+  "data modelling":[["Microsoft Learn data modelling","https://learn.microsoft.com/en-us/training/paths/model-data-power-bi/"]],
+  "rest api":[["MDN HTTP overview","https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"]],
+  "mongodb":[["MongoDB University free courses","https://learn.mongodb.com/"]],
+  "node.js":[["Node.js official Learn guides","https://nodejs.org/en/learn"]],
+  "numpy":[["NumPy official user guide","https://numpy.org/doc/stable/user/"]],
+  "leadership":[["freeCodeCamp leadership articles","https://www.freecodecamp.org/news/search/?query=leadership"]]
+};
+const NAV = [
+  ["home","🏠","Overview Dashboard"],["analyzer","📄","Resume Analyzer"],["matcher","🎯","Job Matcher"],
+  ["verify","🛡️","Skill Verification"],["builder","✍️","AI Resume Builder"],["beforeafter","🔀","Before vs After"],
+  ["interview","🎤","Interview Simulator"],["gap","🧭","Skill Gap Analysis"],["roadmap","🗺️","Learning Roadmap"],
+  ["simulator","🎚️","Score Simulator"],["recruiter","🧑‍💼","Recruiter Portal"],["report","⚡","30-Second View & Report"],
+  ["history","🕘","Report History"],["demo","▶️","Demo Mode"],["settings","⚙️","Settings"]
+];
+/* global state */
+const S = { resumeText:"", claimed:[], sections:{}, scores:null, role:null, jd:"",
+  required:[], matched:[], missing:[], matchScore:0, evidence:{}, repos:[], reposChecked:0,
+  proofScore:0, proven:[], unproven:[], demo:false, candidates:[], rating:0, verdict:"" };
 
-// ---- Step 1: file upload (PDF via pdf.js, TXT direct) ----
-document.getElementById("file").addEventListener("change", async e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  document.getElementById("fileName").textContent = "📄 " + file.name + " — reading...";
-  try {
-    let text = "";
-    if (file.name.toLowerCase().endsWith(".pdf")) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  $("toasts").appendChild(t); setTimeout(()=>t.remove(),3400);
+}
+function go(page){
+  document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("active",s.id==="page-"+page));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===page));
+  $("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(page==="gap") renderGap();
+  if(page==="simulator") renderSimulator();
+  if(page==="history") renderHistory();
+  if(page==="report") renderReport();
+}
+function buildNav(){
+  $("navList").innerHTML = NAV.map(([id,ico,label]) =>
+    `<button class="nav-item" data-page="${id}" onclick="go('${id}')">${ico}<span class="nav-label">${label}</span></button>`).join("");
+}
+function toggleTheme(){
+  const html=document.documentElement;
+  const next = html.dataset.theme==="dark" ? "light" : "dark";
+  html.dataset.theme=next; localStorage.setItem("pr_theme",next);
+  $("themeBtn").textContent = next==="dark" ? "🌙" : "☀️";
+  toast(next==="dark" ? "Dark mode on" : "Light mode on");
+}
+$("themeBtn").onclick=toggleTheme;
+$("menuBtn").onclick=()=>{
+  if(window.innerWidth<=900) $("sidebar").classList.toggle("open");
+  else $("sidebar").classList.toggle("collapsed");
+};
+
+/* ---------- skill extraction (preserved logic, expanded bank) ---------- */
+function extractSkills(text){
+  const t=" "+String(text||"").toLowerCase()+" ";
+  return Object.keys(SKILLS).filter(skill =>
+    SKILLS[skill].some(a => new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(t)));
+}
+function extractSections(text){
+  const lines=String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const heads={education:/education|academic|degree|b\.?tech|bachelor|diploma|university|college/i,
+    experience:/experience|internship|worked|employment/i,
+    projects:/project/i, certifications:/certif/i, summary:/summary|objective|profile/i};
+  const out={education:[],experience:[],projects:[],certifications:[],summary:""};
+  lines.forEach(l=>{
+    if(heads.certifications.test(l)&&l.length<160) out.certifications.push(l);
+    else if(heads.projects.test(l)&&l.length<200) out.projects.push(l);
+    else if(heads.education.test(l)&&l.length<200) out.education.push(l);
+    else if(heads.experience.test(l)&&l.length<200) out.experience.push(l);
+  });
+  out.summary = lines.slice(0,4).join(" ");
+  out.hasContact = /@|\+?\d[\d\s-]{8,}\d|linkedin|github\.com/i.test(text);
+  out.hasEmail = /[\w.+-]+@[\w-]+\.[\w.]+/.test(text);
+  out.words = (String(text).match(/\S+/g)||[]).length;
+  out.bullets = lines.filter(l=>/^[•\-*▪]/.test(l)).length;
+  out.numbers = (String(text).match(/\d+(\.\d+)?\s*(%|k|\+|users|rows|records)?/gi)||[]).length;
+  return out;
+}
+/* ---------- transparent scoring (estimates, rules shown to user) ---------- */
+function computeScores(){
+  const sec=S.sections, claimed=S.claimed;
+  const sectionPts = ["education","experience","projects","certifications"]
+    .filter(k=>sec[k]&&sec[k].length).length * 12;                    // max 48
+  const contactPts = (sec.hasEmail?12:0) + (sec.hasContact?8:0);      // max 20
+  const lengthPts = sec.words>=250&&sec.words<=1100 ? 17 : sec.words>=120 ? 10 : 4;
+  const bulletPts = Math.min(15, sec.bullets*3);
+  const ats = clamp(sectionPts+contactPts+lengthPts+bulletPts);
+  const sentences = Math.max(1,(S.resumeText.match(/[.!?]/g)||[]).length);
+  const avgSent = sec.words/sentences;
+  const readability = clamp(100 - Math.abs(avgSent-16)*3 - (sec.bullets===0?18:0));
+  const keyword = S.required.length
+    ? clamp(100*S.matched.length/S.required.length)
+    : clamp(Math.min(claimed.length,10)*10);
+  const projectRel = clamp((sec.projects.length?40:0) + Math.min(35,sec.projects.length*12)
+    + Math.min(25,sec.numbers*3));
+  const evidence = S.reposChecked ? S.proofScore : clamp(claimed.length?30:0);
+  const match = S.jd ? S.matchScore : keyword;
+  const readiness = clamp(.22*ats+.2*match+.22*evidence+.14*readability+.12*keyword+.10*projectRel);
+  S.scores = {
+    readiness:{label:"Overall Job Readiness",value:readiness,
+      why:`Weighted estimate: 22% ATS (${ats}) + 20% job match (${match}) + 22% skill evidence (${evidence}) + 14% readability (${readability}) + 12% keyword coverage (${keyword}) + 10% project relevance (${projectRel}).`},
+    ats:{label:"ATS Compatibility (estimate)",value:ats,
+      why:`Sections present ${sectionPts}/48 (education, experience, projects, certifications × 12) + contact info ${contactPts}/20 + length ${lengthPts}/17 (${sec.words} words; ideal 250–1100) + bullet points ${bulletPts}/15. This is a transparent estimate, not an official ATS score.`},
+    match:{label:"Job Match",value:match,
+      why:S.jd?`Skill overlap + TF-IDF text similarity between your resume and the job description. Matched: ${S.matched.map(title).join(", ")||"none"}. Missing: ${S.missing.map(title).join(", ")||"none"}.`
+              :"No job description selected yet, so this mirrors keyword coverage. Pick a role in Job Matcher for a real match score."},
+    evidence:{label:"Skill Evidence (Proof Score)",value:evidence,
+      why:S.reposChecked?`${S.proven.length} of ${claimed.length} claimed skills have evidence in ${S.reposChecked} public GitHub repositories. Missing public evidence is never treated as dishonesty.`
+              :"GitHub not checked yet (shows a low placeholder estimate). Run Skill Verification for your real Proof Score."},
+    readability:{label:"Resume Readability",value:readability,
+      why:`Average sentence length ${avgSent.toFixed(1)} words (ideal ≈16) and ${sec.bullets} bullet points. Shorter sentences and bullets raise this score.`},
+    keyword:{label:"Keyword Coverage",value:keyword,
+      why:S.required.length?`Your resume covers ${S.matched.length} of ${S.required.length} skills the job asks for.`
+              :`Based on ${claimed.length} identified skills (10+ skills = full marks) until a job description is chosen.`},
+    project:{label:"Project Relevance",value:projectRel,
+      why:`Projects section ${sec.projects.length?"found":"missing"}, ${sec.projects.length} project lines, ${sec.numbers} numbers/metrics detected. Quantified project results raise this score.`}
+  };
+  return S.scores;
+}
+function ringHTML(key,sc){
+  return `<div class="score-ring" onclick="explainScore('${key}')" title="Click: how is this calculated?">
+    <div class="ring" style="--p:${sc.value}"><div>${sc.value}%</div></div>
+    <b>${esc(sc.label)}</b><div class="small muted">click to explain</div></div>`;
+}
+function explainScore(key){
+  if(!S.scores) return;
+  const sc=S.scores[key];
+  const el=$("scoreExplain");
+  if(el){ el.innerHTML=`<b>${esc(sc.label)} — ${sc.value}%</b><br><span class="muted">${esc(sc.why)}</span>`;
+    el.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+  toast(`${sc.label}: ${sc.value}% — see explanation`);
+}
+/* TF-IDF cosine (same method as proofresume.py) */
+function tfidfCosine(a,b){
+  const tok=t=>(String(t).toLowerCase().match(/[a-z][a-z0-9+#.]{1,}/g)||[]);
+  const docs=[tok(a),tok(b)]; if(!docs[0].length||!docs[1].length) return 0;
+  const vocab=[...new Set([...docs[0],...docs[1]])];
+  const vec=docs.map(doc=>{
+    const counts={}; doc.forEach(w=>counts[w]=(counts[w]||0)+1);
+    return vocab.map(w=>{
+      const tf=(counts[w]||0)/doc.length;
+      const df=docs.filter(d=>d.includes(w)).length;
+      return tf*(Math.log((1+docs.length)/(1+df))+1);
+    });
+  });
+  let dot=0,n0=0,n1=0;
+  vocab.forEach((_,i)=>{dot+=vec[0][i]*vec[1][i];n0+=vec[0][i]**2;n1+=vec[1][i]**2;});
+  return (n0&&n1)?dot/(Math.sqrt(n0)*Math.sqrt(n1)):0;
+}
+function matchAgainstJD(jd){
+  const required=extractSkills(jd);
+  const matched=required.filter(s=>S.claimed.includes(s));
+  const missing=required.filter(s=>!S.claimed.includes(s));
+  const sim=tfidfCosine(S.resumeText,jd);
+  const ratio=required.length?matched.length/required.length:0;
+  const score=clamp(100*(0.55*ratio+0.45*Math.min(sim*2.2,1)));
+  return {required,matched,missing,score,sim};
+}
+</script>
+<script>
+"use strict";
+/* ---------- file upload: PDF (pdf.js), DOCX (mammoth.js), TXT — all free CDNs ---------- */
+const drop=$("dropZone"), fileInput=$("fileInput");
+drop.onclick=()=>fileInput.click();
+["dragover","dragenter"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("drag");}));
+["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("drag");}));
+drop.addEventListener("drop",ev=>{const f=ev.dataTransfer.files[0]; if(f) readResumeFile(f);});
+fileInput.addEventListener("change",()=>{if(fileInput.files[0]) readResumeFile(fileInput.files[0]);});
+
+async function readResumeFile(file){
+  if(file.size>10*1024*1024){ toast("File too large — max 10 MB"); return; }
+  $("fileName").textContent="📄 "+file.name+" — reading locally in your browser...";
+  try{
+    let text="";
+    const name=file.name.toLowerCase();
+    if(name.endsWith(".pdf")){
+      if(!window.pdfjsLib) throw new Error("pdf.js library did not load (check internet)");
+      pdfjsLib.GlobalWorkerOptions.workerSrc=
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-      const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        text += content.items.map(it => it.str).join(" ") + "\n";
+      const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+      for(let i=1;i<=pdf.numPages;i++){
+        const page=await pdf.getPage(i);
+        const content=await page.getTextContent();
+        text+=content.items.map(it=>it.str).join(" ")+"\n";
       }
-    } else {
-      text = await file.text();
+    }else if(name.endsWith(".docx")){
+      if(!window.mammoth) throw new Error("mammoth.js library did not load (check internet)");
+      const res=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+      text=res.value;
+    }else if(name.endsWith(".txt")){
+      text=await file.text();
+    }else{
+      throw new Error("Unsupported file type — use PDF, DOCX or TXT");
     }
-    document.getElementById("resume").value = text.trim();
-    document.getElementById("fileName").textContent = "✅ " + file.name + " read successfully. Now click 'Analyse Resume'.";
-  } catch(err) {
-    document.getElementById("fileName").textContent =
-      "⚠️ Could not read the file (" + err.message + "). Please paste the resume text.";
+    if(!text.trim()) throw new Error("No text could be extracted from this file");
+    $("resumeText").value=text.trim();
+    $("fileName").textContent="✅ "+file.name+" read successfully. Now click Analyse Resume.";
+    toast("Resume loaded ✅");
+  }catch(err){
+    $("fileName").textContent="⚠️ Could not read file: "+err.message+". You can paste the resume text instead.";
+    toast("File read failed — paste text instead");
   }
-});
-
-function extract(text){
-  text = text.toLowerCase();
-  return Object.keys(SKILLS).filter(s =>
-    SKILLS[s].some(a => new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(text)));
 }
 
-// ---- Step 2: related roles from resume skills ----
-function readResume(){
-  const text = document.getElementById("resume").value.trim();
-  if (!text) { alert("Please upload your resume or paste the text first"); return; }
-  claimedSkills = extract(text);
-  document.getElementById("skillChips").innerHTML =
-    claimedSkills.length
-      ? claimedSkills.map(s => `<span class="chip">${title(s)}</span>`).join("")
-      : "No skills found — please check the resume text";
-  const ranked = ROLES.map(r => {
-    const hit = r.skills.filter(s => claimedSkills.includes(s)).length;
-    return {...r, pct: Math.round(100 * hit / r.skills.length)};
-  }).sort((a,b) => b.pct - a.pct);
-  document.getElementById("roleCards").innerHTML = ranked.map((r,i) =>
-    `<div class="role" onclick="selectRole(${i}, this)" data-jd="${encodeURIComponent(r.jd)}">
-       <div class="pct">${r.pct}%</div><b>${r.name}</b><br>
-       <small>${r.skills.map(title).join(" • ")}</small></div>`).join("");
-  window._ranked = ranked;
-  document.getElementById("step2").classList.remove("hidden");
-  document.getElementById("step2").scrollIntoView({behavior:"smooth"});
+/* ---------- main analysis ---------- */
+async function runAnalysis(){
+  const text=$("resumeText").value.trim();
+  if(!text){ toast("Upload your resume or paste the text first"); return; }
+  S.resumeText=text; S.claimed=extractSkills(text); S.sections=extractSections(text);
+  const btn=$("analyseBtn"); btn.disabled=true; btn.textContent="⏳ Analysing...";
+  try{
+    // default role = best related role, so scores are meaningful immediately
+    const ranked=rankRoles();
+    selectRole(ranked[0],false);
+    const user=cleanGithubUser($("githubUser").value);
+    if(user) await verifySkills(user,false);
+    computeScores();
+    renderAnalyzer(); renderDashboard(); renderRoles(); renderReport();
+    toast("Analysis complete ✅ Proof Score "+S.scores.evidence.value+"%");
+  }finally{ btn.disabled=false; btn.textContent="🔍 Analyse Resume"; }
+}
+function rankRoles(){
+  return ROLES.map(r=>{
+    const hit=r.skills.filter(s=>S.claimed.includes(s));
+    return {...r,pct:r.skills.length?clamp(100*hit.length/r.skills.length):0,
+      hit,miss:r.skills.filter(s=>!S.claimed.includes(s))};
+  }).sort((a,b)=>b.pct-a.pct);
+}
+function selectRole(role,announce=true){
+  S.role=role; S.jd=role.jd; $("jdText").value=role.jd;
+  const m=matchAgainstJD(role.jd);
+  S.required=m.required; S.matched=m.matched; S.missing=m.missing; S.matchScore=m.score;
+  S.verdict = m.score>=75 ? "✅ YES — your resume strongly matches this job. You can apply!"
+    : m.score>=50 ? "⚠️ PARTIAL — add the missing keywords below and this resume will fit the job."
+    : "❌ NOT YET — this resume is not ready for this job yet. Add the keywords below and re-check.";
+  if(announce){ computeScores(); renderRoles(); renderDashboard(); renderMatch(); toast("Target role: "+role.name); }
+}
+function strengthsWeaknesses(){
+  const sec=S.sections,str=[],weak=[],act=[];
+  if(S.claimed.length>=6) str.push(S.claimed.length+" skills identified: "+S.claimed.slice(0,6).map(title).join(", "));
+  if(sec.projects.length) str.push(sec.projects.length+" project line(s) found");
+  if(sec.certifications.length) str.push("Certifications listed: "+sec.certifications.length);
+  if(sec.hasEmail) str.push("Contact email present");
+  if(S.proven.length) str.push("GitHub evidence for: "+S.proven.map(title).join(", "));
+  if(!sec.projects.length){weak.push("No projects section detected");act.push("Add a Projects section with GitHub links");}
+  if(!sec.certifications.length) weak.push("No certifications detected");
+  if(!sec.education.length) weak.push("Education details not clearly detected");
+  if(!sec.hasEmail){weak.push("No email address found");act.push("Add a professional email at the top");}
+  if(sec.bullets<3){weak.push("Very few bullet points — hard to scan");act.push("Convert paragraphs into short bullet points");}
+  if(sec.words<250){weak.push("Resume looks short ("+sec.words+" words)");act.push("Expand projects and skills (aim 250–1100 words)");}
+  if(sec.words>1100) weak.push("Resume is long ("+sec.words+" words) — trim to the strongest points");
+  if(S.missing.length) act.push("Add missing keywords: "+S.missing.map(title).join(", "));
+  if(S.unproven.length) act.push("Add GitHub proof for: "+S.unproven.slice(0,3).map(title).join(", "));
+  if(!str.length) str.push("Resume text was readable — now build skills and project evidence");
+  return {str,weak,act};
+}
+function renderAnalyzer(){
+  $("analyzerResult").classList.remove("hidden");
+  $("analyzerScores").innerHTML=Object.entries(S.scores).map(([k,sc])=>ringHTML(k,sc)).join("");
+  const sec=S.sections;
+  const list=(label,arr)=>`<h4>${label}</h4>`+(arr&&arr.length
+    ?"<ul>"+arr.slice(0,6).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"
+    :'<p class="muted small">Not clearly detected.</p>');
+  $("extracted").innerHTML=
+    "<h4>Skills ("+S.claimed.length+")</h4>"+(S.claimed.map(s=>`<span class="chip ok">${title(s)}</span>`).join("")||'<span class="muted">None found</span>')
+    +list("🎓 Education",sec.education)+list("💼 Experience",sec.experience)
+    +list("🛠️ Projects",sec.projects)+list("🏅 Certifications",sec.certifications)
+    +`<p class="small muted">${sec.words} words • ${sec.bullets} bullets • contact ${sec.hasContact?"found":"missing"}</p>`;
+  const {str,weak,act}=strengthsWeaknesses();
+  $("strengths").innerHTML=str.map(x=>"<li>"+esc(x)+"</li>").join("");
+  $("weaknesses").innerHTML=(weak.length?weak:["No major weaknesses detected"]).map(x=>"<li>"+esc(x)+"</li>").join("");
+  $("priorityActions").innerHTML=(act.length?act:["Keep evidence updated and apply!"]).map(x=>"<li>"+esc(x)+"</li>").join("");
+  $("resumePreviewText").textContent=S.resumeText;
+  explainScore("readiness");
+}
+function renderDashboard(){
+  if(!S.scores) return;
+  $("dashHint").textContent=(S.demo?"DEMO analysis — ":"")+"Real scores from your resume. Click any score to see how it was calculated.";
+  $("dashScores").innerHTML=Object.entries(S.scores).map(([k,sc])=>ringHTML(k,sc)).join("");
+  $("dashSkills").innerHTML=S.claimed.map(s=>`<span class="chip ${S.proven.includes(s)?"ok":""}">${title(s)}</span>`).join("")||"—";
+  $("dashMissing").innerHTML=S.missing.length?S.missing.map(s=>`<span class="chip miss">${title(s)}</span>`).join(""):"🎉 None for the selected role";
+  $("dashRoles").innerHTML=rankRoles().slice(0,3).map(r=>`<div>${esc(r.name)} — <b>${r.pct}%</b></div>`).join("");
+  $("dashActions").innerHTML=strengthsWeaknesses().act.slice(0,4).map(x=>"<li>"+esc(x)+"</li>").join("");
 }
 
-function selectRole(i, el){
-  document.querySelectorAll(".role").forEach(r => r.classList.remove("selected"));
-  el.classList.add("selected");
-  document.getElementById("jd").value = window._ranked[i].jd;
-  document.getElementById("step3").classList.remove("hidden");
-  document.getElementById("step3").scrollIntoView({behavior:"smooth"});
+/* ---------- job matcher ---------- */
+function renderRoles(){
+  if(!S.claimed.length) return;
+  $("roleCards").innerHTML=rankRoles().map(r=>`
+    <div class="role ${S.role&&S.role.name===r.name?"selected":""}" onclick="pickRole('${esc(r.name)}')">
+      <div class="pct grad-text">${r.pct}%</div><b>${esc(r.name)}</b>
+      <div class="small muted">You have: ${r.hit.map(title).join(", ")||"—"}<br>
+      Missing: ${r.miss.map(title).join(", ")||"nothing 🎉"}</div>
+    </div>`).join("");
+}
+function pickRole(name){
+  const role=ROLES.find(r=>r.name===name); if(!role) return;
+  selectRole(role); renderMatch();
+}
+function keywordFixesHTML(){
+  const fixes=[];
+  S.missing.forEach(s=>fixes.push(`<b>${title(s)}</b> — add it in your Skills section and use it in one project bullet.`));
+  S.unproven.forEach(s=>fixes.push(`<b>${title(s)}</b> — claimed but no public proof yet. Add a GitHub project link, or remove the skill.`));
+  if(!fixes.length) fixes.push("All keywords look correct. No changes needed 🎉");
+  return "<ul>"+fixes.map(f=>"<li>"+f+"</li>").join("")+"</ul>";
+}
+function tailoredSummary(){
+  const top=(S.proven.length?S.proven:S.claimed).slice(0,4).map(title).join(", ")||"my core skills";
+  return `Aspiring ${S.role?S.role.name:"professional"} skilled in ${top}, with hands-on project proof on GitHub. `
+    +(S.missing.length?`Currently building ${S.missing.slice(0,2).map(title).join(" and ")} to match this role. `:"")
+    +"Open to opportunities where I can apply my skills, learn from real work, and grow with a team.";
+}
+function renderMatch(){
+  if(!S.jd) return;
+  $("matchResult").innerHTML=`
+    <h3>🎯 Match result ${S.role?"— "+esc(S.role.name):""}</h3>
+    <div class="scores">
+      <div class="score-ring"><div class="ring" style="--p:${S.matchScore}"><div>${S.matchScore}%</div></div><b>Match Score</b></div>
+      <div class="score-ring"><div class="ring" style="--p:${S.proofScore}"><div>${S.proofScore}%</div></div><b>Proof Score</b></div>
+    </div>
+    <p style="font-size:18px;font-weight:800">${esc(S.verdict)}</p>
+    <p><b>Matched:</b> ${S.matched.map(s=>`<span class="chip ok">${title(s)}</span>`).join("")||"—"}</p>
+    <p><b>Missing keywords:</b> ${S.missing.map(s=>`<span class="chip miss">${title(s)}</span>`).join("")||"🎉 None"}</p>
+    <h4>🔑 Keywords — where to change</h4>${keywordFixesHTML()}
+    <h4>✍️ Summary tailored for this job</h4><p class="card">${esc(tailoredSummary())}</p>
+    <p class="small muted">${esc(COMPANY_TIPS[$("companyMode").value]||COMPANY_TIPS.startup)}</p>`;
+}
+function matchJD(){
+  if(!S.resumeText){ toast("Analyse your resume first"); go("analyzer"); return; }
+  const jd=$("jdText").value.trim();
+  if(!jd){ toast("Paste a job description first"); return; }
+  S.jd=jd;
+  const m=matchAgainstJD(jd);
+  S.required=m.required;S.matched=m.matched;S.missing=m.missing;S.matchScore=m.score;
+  S.verdict=m.score>=75?"✅ YES — your resume strongly matches this job. You can apply!"
+    :m.score>=50?"⚠️ PARTIAL — add the missing keywords below and this resume will fit the job."
+    :"❌ NOT YET — this resume is not ready for this job yet. Add the keywords below and re-check.";
+  computeScores(); renderMatch(); renderDashboard();
+  // compare extra JDs side by side
+  const extras=[...document.querySelectorAll(".extra-jd")].map(t=>t.value.trim()).filter(Boolean);
+  if(extras.length){
+    const all=[jd,...extras].map((j,i)=>({...matchAgainstJD(j),label:"JD "+(i+1)}))
+      .sort((a,b)=>b.score-a.score);
+    $("jdCompare").innerHTML="<h3>⚖️ Job descriptions compared</h3><table><tr><th>JD</th><th>Match</th><th>Matched</th><th>Missing</th></tr>"
+      +all.map(r=>`<tr><td>${r.label}${r===all[0]?" 🏆 best fit":""}</td><td><b>${r.score}%</b></td>
+        <td>${r.matched.map(title).join(", ")||"—"}</td><td>${r.missing.map(title).join(", ")||"—"}</td></tr>`).join("")
+      +"</table>";
+  }
+  toast("Match Score "+S.matchScore+"%");
+}
+let jdBoxCount=0;
+function addJDBox(){
+  jdBoxCount++;
+  const div=document.createElement("div");
+  div.innerHTML=`<label>Extra job description ${jdBoxCount}</label>
+    <textarea class="extra-jd" placeholder="Paste another job description to compare..."></textarea>`;
+  $("extraJDs").appendChild(div);
+  toast("JD box added — fill it and click Check Match to compare");
 }
 
-// ---- Step 3: proof check ----
-async function fetchProof(username){
-  const repos = await (await fetch(
-    `https://api.github.com/users/${username}/repos?per_page=100`)).json();
-  if (!Array.isArray(repos)) throw new Error("GitHub user not found / rate limit");
-  const out = [];
-  for (const r of repos.filter(r => !r.fork).slice(0, 8)) {
-    let files = [];
-    try {
-      const tree = await (await fetch(
-        `https://api.github.com/repos/${username}/${r.name}/git/trees/${r.default_branch}?recursive=1`)).json();
-      files = (tree.tree || []).map(t => t.path.toLowerCase());
-    } catch(e) {}
-    out.push({name:r.name, url:r.html_url,
+/* ---------- GitHub skill evidence (free public API, no key) ---------- */
+function cleanGithubUser(v){
+  v=String(v||"").trim();
+  const m=v.match(/github\.com\/([\w-]+)/i);
+  return m?m[1]:v.replace(/^@/,"");
+}
+async function fetchRepos(username){
+  const res=await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100`);
+  if(res.status===404) throw new Error("GitHub user '"+username+"' not found");
+  if(res.status===403) throw new Error("GitHub API rate limit reached (free public API). Please wait a few minutes and retry.");
+  if(!res.ok) throw new Error("GitHub API error "+res.status);
+  const repos=await res.json();
+  const out=[];
+  for(const r of repos.filter(r=>!r.fork).slice(0,10)){
+    let files=[];
+    try{
+      const t=await fetch(`https://api.github.com/repos/${encodeURIComponent(username)}/${r.name}/git/trees/${r.default_branch}?recursive=1`);
+      if(t.ok){ const tree=await t.json(); files=(tree.tree||[]).map(x=>x.path.toLowerCase()); }
+    }catch(e){/* file list optional */}
+    out.push({name:r.name,url:r.html_url,desc:(r.description||"").toLowerCase(),
+      lang:(r.language||"").toLowerCase(),files,
       hay:(r.name+" "+(r.description||"")+" "+(r.language||"")+" "+files.join(" ")).toLowerCase()});
   }
   return out;
 }
-
-async function analyse(){
-  const jd = document.getElementById("jd").value;
-  const user = document.getElementById("github").value.trim();
-  const company = document.getElementById("company").value;
-  const claimed = claimedSkills.length ? claimedSkills
-    : extract(document.getElementById("resume").value);
-  const required = extract(jd);
-  const matched = required.filter(s => claimed.includes(s));
-  const missing = required.filter(s => !claimed.includes(s));
-  const match = required.length ? Math.round(100 * matched.length / required.length) : 0;
-
-  let repos = [], note = "";
-  try { repos = await fetchProof(user); }
-  catch(e) { note = " (GitHub check failed: " + e.message + ")"; }
-
-  const proof = {};
-  for (const s of claimed) {
-    proof[s] = repos.find(r => (HINTS[s]||[s]).some(h => r.hay.includes(h))) || null;
+function classifyEvidence(skill,repos){
+  const hints=HINTS[skill]||[skill];
+  if(!hints.length) return {level:"Limited Evidence",cls:"b-lim",repo:null,
+    why:"Soft skill — public code cannot prove it. Show it through project READMEs, presentations or references.",
+    tip:"Add a README section explaining teamwork/communication in a project."};
+  let best=null,bestHits=0;
+  for(const repo of repos){
+    const hits=hints.filter(h=>repo.hay.includes(h)).length;
+    if(hits>bestHits){bestHits=hits;best=repo;}
   }
-  const proven = claimed.filter(s => proof[s]);
-  const unproven = claimed.filter(s => !proof[s]);
-  const proofScore = claimed.length ? Math.round(100 * proven.length / claimed.length) : 0;
-
-  document.getElementById("result").classList.remove("hidden");
-  document.getElementById("matchScore").textContent = match + "%";
-  document.getElementById("proofScore").textContent = proofScore + "%";
-  document.getElementById("proofList").innerHTML = claimed.map(s =>
-    proof[s]
-      ? `<li><span class="proof">✅ PROOF</span> ${title(s)} → <a href="${proof[s].url}" target="_blank">${proof[s].name}</a></li>`
-      : `<li><span class="noproof">⚠️ NO PROOF</span> ${title(s)} → claimed, but no proof found</li>`
-  ).join("") + (note ? `<li>${note}</li>` : "");
-  document.getElementById("missingList").innerHTML =
-    missing.length ? missing.map(s => `<li>${title(s)}</li>`).join("") : "<li>None 🎉</li>";
-  document.getElementById("simulator").textContent = unproven.length
-    ? `'${title(unproven[0])}' — add one project as proof: Proof Score ${proofScore}% → ${Math.round(100*(proven.length+1)/claimed.length)}%`
-    : "All skills have proof!";
-  document.getElementById("recruiter").innerHTML =
-    `Seen first: <b>${proven.slice(0,3).map(title).join(", ") || "nothing clear yet"}</b> (with proof)` +
-    (unproven.length ? `<br>Creates doubt: <b>${unproven.slice(0,3).map(title).join(", ")}</b> (no proof)` : "");
-  document.getElementById("companyTip").textContent = TIPS[company];
-  document.getElementById("telugu").textContent =
-    `Your resume matches this job by ${match}% Claimed skills with GitHub proof: ${proven.length} ; without proof: ${unproven.length} .` +
-    (unproven.length ? ` First, build one small project for '${title(unproven[0])}' and put it on GitHub. That builds recruiter trust.` : " Super!");
-  const verdict = match >= 75 ? "✅ YES — ee job ki nee resume strong ga match avuthundi. Apply cheyochu!"
-    : match >= 50 ? "⚠️ PARTIAL — konni keywords add chesthe ee job ki set avuthundi. Kindha fixes chudu."
-    : "❌ NOT YET — ee job ki resume inka ready kaaledu. Kindha keywords add chesi malli check chey.";
-  document.getElementById("verdict").textContent = verdict;
-  const fixes = [];
-  missing.forEach(s => fixes.push(`<b>${title(s)}</b> — Skills section lo add chey, okka project bullet lo kuda ee keyword use chey.`));
-  unproven.forEach(s => fixes.push(`<b>${title(s)}</b> — resume lo undi kani proof ledu. GitHub project link add chey leda skill remove chey.`));
-  if (!fixes.length) fixes.push("Anni keywords correct ga unnayi. Em change cheyyalsina avasaram ledu 🎉");
-  document.getElementById("keywordFixes").innerHTML = fixes.map(f => `<li>${f}</li>`).join("");
-  const topSkills = proven.slice(0,4).map(title).join(", ") || claimed.slice(0,4).map(title).join(", ");
-  document.getElementById("tailoredSummary").textContent =
-    `Aspiring professional skilled in ${topSkills}, with hands-on project proof on GitHub. ` +
-    (missing.length ? `Currently building ${missing.slice(0,2).map(title).join(" and ")} to match this role. ` : "") +
-    `Open to opportunities where I can apply my skills, learn from real work, and grow with a team.`;
-  window._report = {match, proofScore, claimed, proven, unproven, missing, verdict};
-  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+  if(!best||bestHits===0) return {level:"No Public Evidence Found",cls:"b-none",repo:null,
+    why:"No public repository mentions this skill. Private repos or offline work may still prove it — this is not a judgement of honesty.",
+    tip:"Build one small public project using "+title(skill)+" and pin it on your GitHub profile."};
+  const fileHits=best.files.filter(f=>hints.some(h=>f.includes(h))).slice(0,3);
+  if(bestHits>=2||fileHits.length>=2) return {level:"Strong Evidence",cls:"b-strong",repo:best,
+    why:`Repository "${best.name}" matches ${bestHits} evidence signal(s)${fileHits.length?" including files: "+fileHits.join(", "):""}.`,
+    tip:"Keep the README updated with screenshots/results to make this evidence shine."};
+  if(fileHits.length===1) return {level:"Moderate Evidence",cls:"b-mod",repo:best,
+    why:`Repository "${best.name}" contains a matching file: ${fileHits[0]}.`,
+    tip:"Add a README explaining how "+title(skill)+" was used in this project."};
+  return {level:"Limited Evidence",cls:"b-lim",repo:best,
+    why:`Repository "${best.name}" mentions this skill, but no matching source files were found.`,
+    tip:"Push the actual "+title(skill)+" code/files to this repository."};
 }
+async function verifySkills(username,announce=true){
+  try{
+    S.repos=await fetchRepos(username);
+    S.reposChecked=S.repos.length;
+    S.evidence={};
+    S.claimed.forEach(s=>S.evidence[s]=classifyEvidence(s,S.repos));
+    S.proven=S.claimed.filter(s=>["Strong Evidence","Moderate Evidence"].includes(S.evidence[s].level));
+    S.unproven=S.claimed.filter(s=>!S.proven.includes(s));
+    S.proofScore=S.claimed.length?clamp(100*S.proven.length/S.claimed.length):0;
+    return true;
+  }catch(err){
+    S.repos=[];S.reposChecked=0;S.proven=[];S.unproven=[...S.claimed];S.proofScore=0;
+    if(announce) toast(err.message);
+    $("verifyResult").innerHTML=`<p class="card">⚠️ ${esc(err.message)}<br>
+      <span class="muted">Your other scores still work. Retry verification in a few minutes.</span></p>`;
+    return false;
+  }
+}
+async function runVerification(){
+  if(!S.claimed.length){ toast("Analyse your resume first"); go("analyzer"); return; }
+  const user=cleanGithubUser($("verifyUser").value||$("githubUser").value);
+  if(!user){ toast("Enter a GitHub username"); return; }
+  const btn=$("verifyBtn"); btn.disabled=true; btn.textContent="⏳ Checking GitHub...";
+  const ok=await verifySkills(user);
+  btn.disabled=false; btn.textContent="🛡️ Verify My Skills";
+  if(!ok) return;
+  computeScores(); renderDashboard(); renderReport();
+  const portfolio=$("portfolioLink").value.trim();
+  $("verifyResult").innerHTML=`
+    <h3>Proof Score: <span class="grad-text">${S.proofScore}%</span>
+    <span class="muted small">(${S.proven.length}/${S.claimed.length} skills with Strong/Moderate evidence, ${S.reposChecked} public repos checked)</span></h3>
+    <table><tr><th>Claimed skill</th><th>Evidence</th><th>Supporting repository</th><th>Explanation</th><th>Improve it</th></tr>
+    ${S.claimed.map(s=>{const e=S.evidence[s];return `<tr>
+      <td><b>${title(s)}</b></td>
+      <td><span class="badge ${e.cls}">${e.level}</span></td>
+      <td>${e.repo?`<a href="${esc(e.repo.url)}" target="_blank" rel="noopener">${esc(e.repo.name)}</a>`:"—"}</td>
+      <td class="small">${esc(e.why)}</td><td class="small">${esc(e.tip)}</td></tr>`;}).join("")}
+    </table>
+    ${portfolio?`<p>🔗 Extra evidence provided: <a href="${esc(portfolio)}" target="_blank" rel="noopener">${esc(portfolio)}</a></p>`:""}
+    <p class="small muted">No Public Evidence Found never means dishonest — private repositories,
+    coursework and offline projects can also demonstrate a skill.</p>`;
+  toast("Verification complete — Proof Score "+S.proofScore+"%");
+}
+</script>
+<script>
+"use strict";
+/* ---------- resume builder ---------- */
+const builderIds=["bName","bRole","bContact","bSummary","bSkills","bEducation","bProjects","bExperience","bCerts","bTemplate"];
+function linesOf(id){return $(id).value.split(/\n/).map(s=>s.trim()).filter(Boolean);}
+function renderBuilder(){
+  const p=$("resumePreview");
+  p.className=$("bTemplate").value;
+  const sec=(h,items)=>items.length?`<h4>${h}</h4><ul>${items.map(i=>"<li>"+esc(i)+"</li>").join("")}</ul>`:"";
+  p.innerHTML=`
+    <h1>${esc($("bName").value||"Your Name")}</h1>
+    <div><b>${esc($("bRole").value||"Target Role")}</b></div>
+    <div>${esc($("bContact").value||"email • phone • city • GitHub")}</div>
+    ${$("bSummary").value?`<h4>Professional Summary</h4><p>${esc($("bSummary").value)}</p>`:""}
+    ${$("bSkills").value?`<h4>Technical Skills</h4><p>${esc($("bSkills").value)}</p>`:""}
+    ${sec("Projects",linesOf("bProjects"))}
+    ${sec("Experience",linesOf("bExperience"))}
+    ${sec("Education",linesOf("bEducation"))}
+    ${sec("Certifications",linesOf("bCerts"))}`;
+}
+builderIds.forEach(id=>$(id).addEventListener("input",renderBuilder));
+function importToBuilder(){
+  if(!S.resumeText){ toast("Analyse a resume first"); go("analyzer"); return; }
+  const firstLine=S.resumeText.split(/\n/).map(s=>s.trim()).filter(Boolean)[0]||"";
+  if(firstLine.length<60) $("bName").value=firstLine;
+  $("bRole").value=S.role?S.role.name:"";
+  $("bSummary").value=tailoredSummary();
+  $("bSkills").value=S.claimed.map(title).join(", ");
+  $("bEducation").value=S.sections.education.join("\n");
+  $("bProjects").value=S.sections.projects.join("\n");
+  $("bExperience").value=S.sections.experience.join("\n");
+  $("bCerts").value=S.sections.certifications.join("\n");
+  renderBuilder(); toast("Resume imported into builder ✅");
+}
+function generateSummary(){
+  const skills=($("bSkills").value||S.claimed.map(title).join(", ")).split(",").map(s=>s.trim()).filter(Boolean);
+  const role=$("bRole").value||(S.role?S.role.name:"professional");
+  const proj=linesOf("bProjects")[0];
+  $("bSummary").value=`Aspiring ${role} skilled in ${skills.slice(0,5).join(", ")||"core technical skills"}.`
+    +(proj?` Built ${proj.replace(/^[•\-*]\s*/,"")}.`:"")
+    +" Focused on evidence-backed skills, continuous learning and delivering measurable results.";
+  renderBuilder(); toast("Summary generated from your data — edit freely");
+}
+const ACTION_VERBS=["Built","Developed","Designed","Implemented","Analysed","Automated","Improved","Delivered","Created","Optimised"];
+function improveBullet(line){
+  let s=line.replace(/^[•\-*▪]\s*/,"").trim();
+  s=s.replace(/^(i|we)\s+/i,"");
+  s=s.replace(/^(worked on|did|made|used)\s+/i,"");
+  if(!ACTION_VERBS.some(v=>new RegExp("^"+v,"i").test(s)))
+    s=ACTION_VERBS[Math.abs([...s].reduce((a,c)=>a+c.charCodeAt(0),0))%ACTION_VERBS.length]+" "+s.charAt(0).toLowerCase()+s.slice(1);
+  if(!/[.!]$/.test(s)) s+=".";
+  return s;
+}
+function improveBullets(){
+  ["bProjects","bExperience"].forEach(id=>{
+    const items=linesOf(id);
+    if(items.length) $(id).value=items.map(improveBullet).join("\n");
+  });
+  renderBuilder();
+  toast("Bullets improved with action verbs — no facts invented. Review before saving.");
+}
+function printSection(pageId){
+  document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("printing",s.id===pageId));
+  window.print();
+  setTimeout(()=>document.querySelectorAll("section.page").forEach(s=>s.classList.remove("printing")),600);
+}
+
+/* ---------- before vs after ---------- */
+let compareItems=[];
+function highlightAdded(before,after){
+  const beforeWords=new Set(before.toLowerCase().split(/\W+/));
+  return after.split(/(\s+)/).map(w=>{
+    const clean=w.toLowerCase().replace(/\W/g,"");
+    return clean&&!beforeWords.has(clean)?`<mark class="add">${esc(w)}</mark>`:esc(w);
+  }).join("");
+}
+function buildComparison(){
+  if(!S.resumeText){ toast("Analyse a resume first"); go("analyzer"); return; }
+  const originalSummary=S.sections.summary||S.resumeText.slice(0,300);
+  compareItems=[
+    {label:"Professional summary",before:originalSummary,after:tailoredSummary(),accepted:null,
+     why:"Adds target role, proven skills and evidence language."}
+  ];
+  (S.sections.projects.length?S.sections.projects:["Project work"]).slice(0,4).forEach(p=>{
+    compareItems.push({label:"Project bullet",before:p,after:improveBullet(p),accepted:null,
+      why:"Strong action verb, clearer outcome, same facts."});
+  });
+  if(S.missing.length) compareItems.push({
+    label:"Skills section",before:S.claimed.map(title).join(", "),
+    after:S.claimed.map(title).join(", ")+" — learning: "+S.missing.map(title).join(", "),
+    accepted:null,why:"Shows job keywords honestly as 'learning', not claimed expertise."});
+  renderComparison();
+}
+function renderComparison(){
+  const accepted=compareItems.filter(i=>i.accepted===true).length;
+  const beforeScore=S.scores?S.scores.readiness.value:0;
+  const afterScore=clamp(beforeScore+accepted*4);
+  $("compareResult").innerHTML=`
+    <div class="grid c2">
+      <div class="card"><h3>Before (estimate)</h3><div class="ring" style="--p:${beforeScore}"><div>${beforeScore}%</div></div></div>
+      <div class="card"><h3>After accepted changes (estimate)</h3><div class="ring" style="--p:${afterScore}"><div>${afterScore}%</div></div>
+      <p class="small muted">${accepted} improvement(s) accepted, +4 estimated points each.</p></div>
+    </div>`
+    +compareItems.map((it,i)=>`
+    <div class="card">
+      <h4>${esc(it.label)}</h4>
+      <div class="grid c2">
+        <div><b>Original</b><p class="muted">${esc(it.before)}</p></div>
+        <div><b>Improved</b><p>${highlightAdded(it.before,it.after)}</p></div>
+      </div>
+      <p class="small muted">Why: ${esc(it.why)}</p>
+      <button class="btn small" onclick="decideCompare(${i},true)">✅ Accept</button>
+      <button class="btn small ghost" onclick="decideCompare(${i},false)">❌ Reject</button>
+      <span class="chip">${it.accepted===true?"Accepted":it.accepted===false?"Rejected":"Pending"}</span>
+    </div>`).join("")
+    +`<p><button class="btn" onclick="applyAccepted()">Apply accepted changes to Builder</button></p>`;
+}
+function decideCompare(i,val){ compareItems[i].accepted=val; renderComparison(); }
+function applyAccepted(){
+  const sum=compareItems.find(i=>i.label==="Professional summary"&&i.accepted);
+  if(sum) $("bSummary").value=sum.after;
+  const bullets=compareItems.filter(i=>i.label==="Project bullet"&&i.accepted).map(i=>i.after);
+  if(bullets.length) $("bProjects").value=bullets.join("\n");
+  renderBuilder(); go("builder"); toast("Accepted changes applied to Resume Builder ✅");
+}
+
+/* ---------- interview simulator ---------- */
+const QUESTION_BANK={
+  "python":["Explain lists vs tuples in Python with an example.","How do you handle missing values in Python?","What is a decorator in Python?"],
+  "sql":["Write a query to find the second-highest salary.","Explain INNER JOIN vs LEFT JOIN.","How do GROUP BY and HAVING differ?"],
+  "excel":["How do you use VLOOKUP/XLOOKUP and pivot tables?","How would you clean messy Excel data?"],
+  "power bi":["Explain measures vs calculated columns in Power BI.","How do you model relationships between tables?"],
+  "machine learning":["Explain overfitting and how you prevent it.","Classification vs regression — when do you use each?"],
+  "data analysis":["Walk me through how you analyse a new dataset.","How do you find insights that matter to a business?"],
+  "statistics":["Mean vs median — when is each misleading?","What is a p-value in simple words?"],
+  "javascript":["Explain closures in JavaScript.","Difference between == and === ?"],
+  "react":["What is state in React and how do hooks work?","How do you optimise a slow React page?"],
+  "java":["Explain OOP principles with examples.","ArrayList vs LinkedList — when each?"],
+  "git":["How do you resolve a merge conflict?","Explain branching strategy you use."],
+  "html":["Semantic HTML — why does it matter?"],
+  "css":["Flexbox vs Grid — when do you use each?"],
+  "aws":["Which AWS services have you used and why?"],
+  "communication":["Explain a complex project to a non-technical person."],
+  "deep learning":["What is a neural network in simple words?"],
+  "etl":["Design a simple ETL pipeline. What can go wrong?"],
+  "dax":["Write a DAX measure for year-over-year growth."]
+};
+const HR_QUESTIONS=["Tell me about yourself.","Why should we hire you?","What is your biggest strength and weakness?",
+  "Where do you see yourself in 3 years?","Tell me about a challenge you faced and how you solved it."];
+let iv={questions:[],idx:0,answers:[],timer:null,seconds:0};
+function startInterview(){
+  const mode=$("ivMode").value, level=$("ivLevel").value, count=parseInt($("ivCount").value,10);
+  let pool=[];
+  const skillQs=skills=>skills.flatMap(s=>(QUESTION_BANK[s]||[]).map(q=>({q,skill:s})));
+  if(mode==="HR Interview") pool=HR_QUESTIONS.map(q=>({q,skill:"communication"}));
+  else if(mode.includes("Python")) pool=skillQs(["python","sql","git"]);
+  else if(mode.includes("SQL")) pool=skillQs(["sql","data analysis"]);
+  else if(mode.includes("Power BI")) pool=skillQs(["power bi","dax","sql","excel"]);
+  else if(mode.includes("AI/ML")) pool=skillQs(["machine learning","deep learning","python","statistics"]);
+  else if(mode.includes("Data Analyst")) pool=skillQs(["sql","excel","power bi","python","data analysis","statistics"]);
+  else if(mode.includes("Resume")||mode.includes("Project"))
+    pool=[...skillQs(S.claimed),
+      {q:"Walk me through your strongest project. What was your exact contribution?",skill:"projects"},
+      {q:"Which project are you most proud of, and what evidence can you show?",skill:"projects"}];
+  else if(mode.includes("Job Description"))
+    pool=[...skillQs(S.required),...S.missing.map(s=>({q:`This job needs ${title(s)}. How are you learning it?`,skill:s}))];
+  else pool=[...skillQs(S.claimed),...skillQs(S.missing)];
+  if(!pool.length) pool=HR_QUESTIONS.map(q=>({q,skill:"communication"}));
+  pool=[...new Map(pool.map(x=>[x.q,x])).values()];
+  // deterministic shuffle by level so harder modes surface deeper questions later
+  pool.sort((a,b)=>a.q.length-b.q.length);
+  if(level==="Advanced") pool.reverse();
+  iv={questions:pool.slice(0,count),idx:0,answers:[],timer:null,seconds:0};
+  clearInterval(iv.timer);
+  iv.timer=setInterval(()=>{iv.seconds++;
+    $("ivTimer").textContent="⏱️ "+String(Math.floor(iv.seconds/60)).padStart(2,"0")+":"+String(iv.seconds%60).padStart(2,"0");},1000);
+  renderQuestion();
+  toast(mode+" started ("+level+")");
+}
+function renderQuestion(){
+  const q=iv.questions[iv.idx];
+  if(!q){ finishInterview(); return; }
+  $("ivArea").innerHTML=`
+    <p class="muted">Question ${iv.idx+1} of ${iv.questions.length} • Topic: ${title(q.skill)}</p>
+    <div class="bar"><div style="width:${100*iv.idx/iv.questions.length}%"></div></div>
+    <h3>${esc(q.q)}</h3>
+    <textarea id="ivAnswer" placeholder="Type your answer... (aim for a clear structure: concept, example, result)"></textarea>
+    <p><button class="btn" onclick="submitAnswer()">Submit Answer →</button>
+    <button class="btn ghost" onclick="speakQuestion()">🔊 Listen (voice)</button></p>`;
+}
+function speakQuestion(){
+  const q=iv.questions[iv.idx]; if(!q) return;
+  if(!("speechSynthesis" in window)){ toast("Voice not supported in this browser"); return; }
+  speechSynthesis.speak(new SpeechSynthesisUtterance(q.q));
+}
+function submitAnswer(){
+  const ans=$("ivAnswer").value.trim();
+  const q=iv.questions[iv.idx];
+  const words=(ans.match(/\S+/g)||[]).length;
+  const relevance=q.skill&&ans.toLowerCase().includes(q.skill.split(" ")[0])?1:0;
+  const example=/example|project|built|used|result|because/i.test(ans)?1:0;
+  const score=clamp(words>=60?70:words>=35?55:words>=15?38:words>0?18:0)+relevance*15+example*15;
+  iv.answers.push({q:q.q,skill:q.skill,ans,score:clamp(score),words});
+  iv.idx++; renderQuestion();
+}
+function finishInterview(){
+  clearInterval(iv.timer);
+  const avg=iv.answers.length?clamp(iv.answers.reduce((a,x)=>a+x.score,0)/iv.answers.length):0;
+  const weak=[...new Set(iv.answers.filter(a=>a.score<55).map(a=>a.skill))];
+  const strong=[...new Set(iv.answers.filter(a=>a.score>=70).map(a=>a.skill))];
+  $("ivArea").innerHTML=`
+    <h3>🎤 Interview Report</h3>
+    <div class="ring" style="--p:${avg}"><div>${avg}%</div></div>
+    <p><b>Overall performance (estimate):</b> ${avg}% in ${Math.floor(iv.seconds/60)}m ${iv.seconds%60}s.
+    Based on answer relevance, completeness and examples — not appearance or accent.</p>
+    <p><b>Strengths:</b> ${strong.map(title).join(", ")||"Keep practising structured answers"}</p>
+    <p><b>Weaknesses:</b> ${weak.map(title).join(", ")||"None major"}</p>
+    <table><tr><th>Question</th><th>Score</th><th>Feedback</th></tr>
+    ${iv.answers.map(a=>`<tr><td>${esc(a.q)}</td><td><b>${a.score}%</b></td>
+      <td class="small">${a.words<20?"Answer too short — add concept + example + result.":a.score>=70?"Clear, relevant answer with substance.":"Add a concrete project example to strengthen this."}</td></tr>`).join("")}
+    </table>
+    <p><b>Topics to practise:</b> ${weak.map(title).join(", ")||"Advanced questions in your target role"}</p>
+    <p><button class="btn" onclick="go('roadmap')">🗺️ Build a learning roadmap</button>
+    <button class="btn ghost" onclick="startInterview()">↻ Practise again</button></p>`;
+  toast("Interview complete — "+avg+"%");
+}
+</script>
+<script>
+"use strict";
+/* ---------- skill gap + radar ---------- */
+function fillGapRoles(){
+  $("gapRole").innerHTML=ROLES.map(r=>`<option>${esc(r.name)}</option>`).join("");
+}
+function drawRadar(labels,have,need){
+  const c=$("radar"),ctx=c.getContext("2d");
+  const cx=c.width/2,cy=c.height/2,R=Math.min(cx,cy)-46,n=labels.length;
+  ctx.clearRect(0,0,c.width,c.height);
+  const dark=document.documentElement.dataset.theme==="dark";
+  ctx.strokeStyle=dark?"rgba(148,163,255,.35)":"rgba(60,80,160,.35)";
+  ctx.fillStyle=dark?"#c7d2fe":"#24304f"; ctx.font="12px sans-serif"; ctx.textAlign="center";
+  for(let ring=1;ring<=4;ring++){
+    ctx.beginPath();
+    labels.forEach((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;
+      const x=cx+Math.cos(a)*R*ring/4,y=cy+Math.sin(a)*R*ring/4;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath();ctx.stroke();
+  }
+  const poly=(vals,fill,stroke)=>{
+    ctx.beginPath();
+    vals.forEach((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;
+      const x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
+  };
+  poly(need,"rgba(139,92,246,.18)","#8b5cf6");
+  poly(have,"rgba(34,211,238,.28)","#22d3ee");
+  labels.forEach((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;
+    ctx.fillText(title(l),cx+Math.cos(a)*(R+26),cy+Math.sin(a)*(R+18));});
+  ctx.fillStyle="#22d3ee";ctx.fillText("■ You",cx-60,c.height-8);
+  ctx.fillStyle="#8b5cf6";ctx.fillText("■ Role needs",cx+50,c.height-8);
+}
+function gapData(){
+  const role=ROLES.find(r=>r.name===$("gapRole").value)||ROLES[0];
+  const have=role.skills.filter(s=>S.claimed.includes(s));
+  const partial=have.filter(s=>S.reposChecked&&!S.proven.includes(s));
+  const missing=role.skills.filter(s=>!S.claimed.includes(s));
+  return {role,have,partial,missing};
+}
+function renderGap(){
+  if(!S.claimed.length){ $("gapResult").innerHTML='<p class="muted">Analyse a resume first.</p>'; return; }
+  const {role,have,partial,missing}=gapData();
+  drawRadar(role.skills,role.skills.map(s=>S.claimed.includes(s)?(partial.includes(s)?0.55:1):0.08),
+    role.skills.map(()=>1));
+  const coverage=clamp(100*have.length/role.skills.length);
+  $("gapResult").innerHTML=`
+    <h3>Target role: ${esc(role.name)} — ${coverage}% coverage</h3>
+    <div class="bar"><div style="width:${coverage}%"></div></div>
+    <p><b>✅ Existing skills:</b> ${have.map(s=>`<span class="chip ok">${title(s)}</span>`).join("")||"—"}</p>
+    <p><b>🟡 Partially demonstrated (claimed, weak/no proof):</b> ${partial.map(s=>`<span class="chip">${title(s)}</span>`).join("")||"—"}</p>
+    <p><b>❌ Missing skills:</b> ${missing.map(s=>`<span class="chip miss">${title(s)}</span>`).join("")||"🎉 None"}</p>
+    <h4>🎯 Priority learning sequence</h4>
+    <ol>${[...missing,...partial].map(s=>`<li><b>${title(s)}</b> — ${missing.includes(s)?"learn the fundamentals, then build a mini project":"strengthen GitHub evidence with a documented project"}</li>`).join("")||"<li>You cover this role. Deepen project evidence.</li>"}</ol>
+    <p><button class="btn small" onclick="go('roadmap');buildRoadmap()">🗺️ Generate roadmap for this gap</button></p>`;
+}
+
+/* ---------- learning roadmap (free resources only) ---------- */
+function buildRoadmap(){
+  const days=parseInt($("rmDays").value,10);
+  let topics=[];
+  if(S.claimed.length){ const g=gapData(); topics=[...g.missing,...g.partial]; }
+  if(!topics.length) topics=S.missing.length?S.missing:["sql","python","power bi"];
+  const perTopic=Math.max(2,Math.floor(days/topics.length));
+  const saved=JSON.parse(localStorage.getItem("pr_roadmap_done")||"{}");
+  let day=1,html="",total=0;
+  topics.forEach((skill,ti)=>{
+    const res=(FREE_RESOURCES[skill]||[["freeCodeCamp search","https://www.freecodecamp.org/news/search/?query="+encodeURIComponent(skill)]])
+      .map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a> (free)`).join(" • ");
+    const tasks=[
+      `Learn ${title(skill)} fundamentals — concepts and syntax`,
+      `Practise ${title(skill)} exercises with real examples`,
+      `Build a mini project using ${title(skill)} and push it to GitHub`,
+      `Write a README with screenshots/results; add ${title(skill)} evidence to your resume`
+    ];
+    html+=`<div class="card"><h3>📌 ${title(skill)} <span class="muted small">(days ${day}–${Math.min(days,day+perTopic-1)})</span></h3>
+      <p class="small">Free resources: ${res}</p>`;
+    for(let d=0;d<perTopic&&day<=days;d++,day++){
+      const key=days+"-"+skill+"-"+d; total++;
+      html+=`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400">
+        <input type="checkbox" style="width:auto;margin-top:4px" data-rm="${key}" ${saved[key]?"checked":""}
+          onchange="roadmapToggle(this)">
+        <span><b>Day ${day}:</b> ${esc(tasks[Math.min(d,tasks.length-1)])}
+        <span class="muted small">• Objective: ${d===0?"understand core concepts":d===perTopic-1?"ship portfolio evidence":"apply with practice"}</span></span></label>`;
+    }
+    html+="</div>";
+  });
+  html+=`<div class="card"><h3>🏁 Final portfolio project</h3>
+    <p>Combine ${topics.map(title).join(", ")} into one end-to-end project, deploy/document it,
+    then re-run ProofResume AI to measure your new Proof Score.</p>
+    <h3>Progress: <span id="rmProgress">0%</span></h3>
+    <div class="bar"><div id="rmBar" style="width:0%"></div></div></div>`;
+  $("roadmapResult").innerHTML=html;
+  updateRoadmapProgress();
+  toast(days+"-day roadmap generated from your skill gaps");
+}
+function roadmapToggle(cb){
+  const saved=JSON.parse(localStorage.getItem("pr_roadmap_done")||"{}");
+  saved[cb.dataset.rm]=cb.checked;
+  localStorage.setItem("pr_roadmap_done",JSON.stringify(saved));
+  updateRoadmapProgress();
+}
+function updateRoadmapProgress(){
+  const boxes=[...document.querySelectorAll("[data-rm]")];
+  if(!boxes.length) return;
+  const pct=clamp(100*boxes.filter(b=>b.checked).length/boxes.length);
+  if($("rmProgress")) $("rmProgress").textContent=pct+"%";
+  if($("rmBar")) $("rmBar").style.width=pct+"%";
+}
+
+/* ---------- score simulator ---------- */
+const SIM_OPTIONS=[
+  ["evidence","Add GitHub project evidence for unproven skills",9],
+  ["keywords","Add missing job keywords (honestly, with learning plan)",7],
+  ["cert","Add a relevant certification",5],
+  ["format","Improve formatting (bullets, sections, contact)",4],
+  ["portfolio","Add portfolio / live demo link",5],
+  ["summary","Rewrite summary for the target role",3]
+];
+function renderSimulator(){
+  $("simToggles").innerHTML=SIM_OPTIONS.map(([id,label,pts])=>`
+    <div class="toggle-row"><span>${label} <span class="badge b-mod">+${pts} est.</span></span>
+    <label class="switch"><input type="checkbox" id="sim-${id}" onchange="updateSimulator()"><span></span></label></div>`).join("");
+  updateSimulator();
+}
+function updateSimulator(){
+  const current=S.scores?S.scores.readiness.value:0;
+  let gain=0,best=null;
+  SIM_OPTIONS.forEach(([id,label,pts])=>{
+    const on=$("sim-"+id)&&$("sim-"+id).checked;
+    if(on) gain+=pts;
+    if(!best||pts>best[2]) best=[id,label,pts];
+  });
+  const sim=clamp(current+gain);
+  $("simCurrent").textContent=S.scores?current+"%":"(analyse a resume first)";
+  $("simNew").textContent=S.scores?sim+"%":"—";
+  $("simDelta").textContent=gain?("+"+gain+" estimated"):"";
+  $("simBarCurrent").style.width=current+"%";
+  $("simBarNew").style.width=sim+"%";
+  $("simAdvice").textContent="Highest-impact improvement: "+best[1]+" (+"+best[2]+" estimated points). Simulated scores are estimates only.";
+}
+
+/* ---------- recruiter portal (local workspace, no fake login) ---------- */
+async function addCandidate(){
+  const name=$("candName").value.trim(), resume=$("candResume").value.trim();
+  const jd=$("recJD").value.trim()||S.jd;
+  if(!name||!resume){ toast("Enter candidate name and resume text"); return; }
+  if(!jd){ toast("Paste a job description for comparison"); return; }
+  const claimed=extractSkills(resume);
+  const required=extractSkills(jd);
+  const matched=required.filter(s=>claimed.includes(s));
+  const missing=required.filter(s=>!claimed.includes(s));
+  const sim=tfidfCosine(resume,jd);
+  const match=clamp(100*(0.55*(required.length?matched.length/required.length:0)+0.45*Math.min(sim*2.2,1)));
+  let evidence=null,proven=[];
+  const gh=cleanGithubUser($("candGithub").value);
+  if(gh){
+    try{
+      const repos=await fetchRepos(gh);
+      proven=claimed.filter(s=>["Strong Evidence","Moderate Evidence"].includes(classifyEvidence(s,repos).level));
+      evidence=claimed.length?clamp(100*proven.length/claimed.length):0;
+    }catch(e){ toast("GitHub check failed for "+name+": "+e.message); }
+  }
+  S.candidates.push({name,role:S.role?S.role.name:"—",match,evidence,claimed,proven,missing,
+    shortlist:false,notes:"",status:"Under review"});
+  S.candidates.sort((a,b)=>b.match-a.match);
+  renderCandidates();
+  toast(name+" added — match "+match+"%");
+}
+function renderCandidates(){
+  if(!S.candidates.length) return;
+  $("candTable").innerHTML=`<table><tr><th>Candidate</th><th>Job match</th><th>Evidence</th>
+    <th>Relevant skills</th><th>Missing</th><th>Shortlist</th><th>Status / notes</th></tr>
+    ${S.candidates.map((c,i)=>`<tr>
+      <td><b>${esc(c.name)}</b><br><span class="small muted">${esc(c.role)}</span></td>
+      <td><b>${c.match}%</b></td>
+      <td>${c.evidence===null?'<span class="muted">not checked</span>':"<b>"+c.evidence+"%</b>"}</td>
+      <td class="small">${c.claimed.map(title).join(", ")||"—"}</td>
+      <td class="small">${c.missing.map(title).join(", ")||"—"}</td>
+      <td><input type="checkbox" style="width:auto" ${c.shortlist?"checked":""}
+        onchange="S.candidates[${i}].shortlist=this.checked;toast(this.checked?'Shortlisted ✅':'Removed from shortlist')"></td>
+      <td><select onchange="S.candidates[${i}].status=this.value">
+        ${["Under review","Shortlisted","Interview","Rejected"].map(s=>`<option ${c.status===s?"selected":""}>${s}</option>`).join("")}
+        </select>
+        <input placeholder="Notes..." value="${esc(c.notes)}" oninput="S.candidates[${i}].notes=this.value"></td>
+    </tr>`).join("")}</table>
+    <p class="small muted">Ranking uses job-related criteria only (match + evidence). Inspect reasoning in
+    Job Matcher / Skill Verification. Final hiring decisions stay human.</p>`;
+}
+function exportCandidates(){
+  if(!S.candidates.length){ toast("Add candidates first"); return; }
+  const rows=[["Candidate","Role","Match %","Evidence %","Skills","Missing","Shortlisted","Status","Notes"],
+    ...S.candidates.map(c=>[c.name,c.role,c.match,c.evidence??"",c.claimed.map(title).join("; "),
+      c.missing.map(title).join("; "),c.shortlist?"Yes":"No",c.status,c.notes])];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  downloadBlob(csv,"proofresume_candidates.csv","text/csv");
+  toast("Candidate comparison exported (CSV)");
+}
+function downloadBlob(content,filename,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=filename; a.click(); URL.revokeObjectURL(a.href);
+}
+</script>
+<script>
+"use strict";
+/* ---------- 30-second view + full report ---------- */
+function renderReport(){
+  if(!S.scores){
+    $("thirtySec").innerHTML='<p class="muted">Analyse a resume to generate the 30-second candidate summary.</p>';
+    return;
+  }
+  const seen=(S.proven.length?S.proven:S.claimed).slice(0,4).map(title).join(", ")||"nothing clear yet";
+  const doubt=S.unproven.slice(0,3).map(title).join(", ");
+  $("thirtySec").innerHTML=`
+    <h3>⚡ Recruiter 30-Second View ${S.demo?'<span class="badge b-lim">DEMO</span>':""}</h3>
+    <p>${esc(tailoredSummary())}</p>
+    <div class="grid c3">
+      <div><b>Target role</b><br>${esc(S.role?S.role.name:"—")}</div>
+      <div><b>Job compatibility</b><br>${S.matchScore}% match • ${S.proofScore}% proof</div>
+      <div><b>Readiness (estimate)</b><br>${S.scores.readiness.value}%</div>
+    </div>
+    <p><b>✅ Seen first (with evidence):</b> ${esc(seen)}</p>
+    ${doubt?`<p><b>⚠️ Needs evidence:</b> ${esc(doubt)} <span class="muted">(claimed, no public proof yet)</span></p>`:""}
+    <p><b>Missing requirements:</b> ${S.missing.map(title).join(", ")||"🎉 None"}</p>
+    <p><b>Suggested interview questions:</b></p>
+    <ul>${(S.proven.slice(0,2).concat(S.missing.slice(0,1)))
+      .map(s=>"<li>"+esc((QUESTION_BANK[s]||["Tell me about your "+title(s)+" experience."])[0])+"</li>").join("")}</ul>
+    <p class="small muted">${esc(COMPANY_TIPS[$("companyMode").value]||COMPANY_TIPS.startup)}</p>`;
+  const date=new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});
+  $("fullReport").innerHTML=`
+    <h2>🛡️ ProofResume AI — Analysis Report</h2>
+    <p class="muted">Developed by Giridhar • ${esc(date)} IST ${S.demo?"• DEMO DATA":""}</p>
+    <h3>Executive summary</h3><p>${esc(S.verdict||"")}</p>
+    <div class="scores">${Object.entries(S.scores).map(([k,sc])=>ringHTML(k,sc)).join("")}</div>
+    <h3>Skill evidence</h3>
+    ${S.reposChecked?`<table><tr><th>Skill</th><th>Evidence</th><th>Repository</th></tr>
+      ${S.claimed.map(s=>{const e=S.evidence[s]||{};return `<tr><td>${title(s)}</td>
+        <td><span class="badge ${e.cls||"b-none"}">${esc(e.level||"Not checked")}</span></td>
+        <td>${e.repo?esc(e.repo.name):"—"}</td></tr>`;}).join("")}</table>`
+      :'<p class="muted">GitHub evidence not checked yet — run Skill Verification.</p>'}
+    <h3>Skill gap</h3>
+    <p>Missing: ${S.missing.map(title).join(", ")||"🎉 None"} • Unproven: ${S.unproven.map(title).join(", ")||"🎉 None"}</p>
+    <h3>Keyword fixes — where to change</h3>${keywordFixesHTML()}
+    <h3>Tailored summary</h3><p>${esc(tailoredSummary())}</p>
+    <h3>Action plan</h3><ol>${strengthsWeaknesses().act.map(x=>"<li>"+esc(x)+"</li>").join("")}</ol>
+    <h3>Methodology</h3>
+    <p class="small muted">Scores are transparent estimates: ATS from sections/contact/length/bullets;
+    job match from skill overlap + TF-IDF similarity; evidence from public GitHub repository signals;
+    readiness is a weighted blend (click any score for its formula). Not official ATS scores and not
+    hiring probabilities. Missing public evidence is never treated as dishonesty.</p>`;
+}
+function downloadReport(){
+  if(!S.scores){ toast("Analyse a resume first"); return; }
+  const lines=["ProofResume AI 2.0 — Report","Developed by Giridhar",
+    "Date: "+new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST","",
+    S.verdict,"",
+    ...Object.values(S.scores).map(sc=>`${sc.label}: ${sc.value}% — ${sc.why}`),"",
+    "Claimed skills: "+S.claimed.map(title).join(", "),
+    "Proven skills: "+(S.proven.map(title).join(", ")||"None"),
+    "No public evidence: "+(S.unproven.map(title).join(", ")||"None"),
+    "Missing keywords: "+(S.missing.map(title).join(", ")||"None"),"",
+    "Keyword fixes:",
+    ...S.missing.map(s=>`- ${title(s)}: add in Skills section and one project bullet`),
+    ...S.unproven.map(s=>`- ${title(s)}: add GitHub project proof or remove the skill`),"",
+    "Tailored summary: "+tailoredSummary(),"","Tool: "+TOOL_URL];
+  downloadBlob(lines.join("\n"),"proofresume_report.txt","text/plain");
+  toast("Report downloaded 📥");
+}
+
+/* ---------- report history (localStorage, consent) ---------- */
+function loadHistory(){ try{return JSON.parse(localStorage.getItem("pr_history")||"[]");}catch(e){return[];} }
+function saveReport(){
+  if(!S.scores){ toast("Analyse a resume first"); return; }
+  if(!$("consentSave").checked){ toast("Please tick consent to save reports in this browser"); return; }
+  const h=loadHistory();
+  h.unshift({id:Date.now(),name:(S.role?S.role.name:"Analysis")+" — "+new Date().toLocaleDateString("en-IN"),
+    date:new Date().toISOString(),readiness:S.scores.readiness.value,match:S.matchScore,
+    proof:S.proofScore,ats:S.scores.ats.value,skills:S.claimed,demo:S.demo});
+  localStorage.setItem("pr_history",JSON.stringify(h.slice(0,50)));
+  renderHistory(); toast("Report saved in this browser 💾");
+}
+function renderHistory(){
+  const q=($("historySearch").value||"").toLowerCase();
+  const h=loadHistory().filter(r=>r.name.toLowerCase().includes(q));
+  const c=$("historyChart"),ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  const all=loadHistory().slice().reverse();
+  if(all.length>1){
+    ctx.strokeStyle="#22d3ee";ctx.lineWidth=3;ctx.beginPath();
+    all.forEach((r,i)=>{
+      const x=30+i*(c.width-60)/(all.length-1),y=c.height-20-(r.readiness/100)*(c.height-50);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      ctx.fillStyle="#8b5cf6";ctx.fillRect(x-3,y-3,6,6);
+    });
+    ctx.stroke();
+    ctx.fillStyle="#9aa7c7";ctx.font="12px sans-serif";
+    ctx.fillText("Job readiness over time (%)",30,16);
+  }
+  $("historyList").innerHTML=h.length?`<table><tr><th>Report</th><th>Date</th><th>Readiness</th>
+    <th>Match</th><th>Proof</th><th>Actions</th></tr>
+    ${h.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.demo?' <span class="badge b-lim">DEMO</span>':""}</td>
+      <td class="small">${new Date(r.date).toLocaleString("en-IN")}</td>
+      <td>${r.readiness}%</td><td>${r.match}%</td><td>${r.proof}%</td>
+      <td><button class="btn small ghost" onclick="renameReport(${r.id})">✏️ Rename</button>
+      <button class="btn small ghost" onclick="deleteReport(${r.id})">🗑️ Delete</button></td></tr>`).join("")}
+    </table>`:'<p class="muted">No saved reports yet.</p>';
+}
+function renameReport(id){
+  const h=loadHistory(); const r=h.find(x=>x.id===id); if(!r) return;
+  const name=prompt("New report name",r.name);
+  if(name){ r.name=name; localStorage.setItem("pr_history",JSON.stringify(h)); renderHistory(); toast("Renamed ✅"); }
+}
+function deleteReport(id){
+  localStorage.setItem("pr_history",JSON.stringify(loadHistory().filter(x=>x.id!==id)));
+  renderHistory(); toast("Report deleted 🗑️");
+}
+
+/* ---------- demo mode (fictional, labelled) ---------- */
+const DEMOS=[
+ {label:"Data Analyst (DEMO)",github:"Giridharj2004",text:
+`Demo Candidate — Data Analyst
+demo@example.com | Bengaluru | github.com/demo
+Summary: Aspiring Data Analyst skilled in Python, SQL and Excel.
+Skills: Python, SQL, Excel, Power BI, Data Analysis, Git, Communication
+Projects:
+- Retail Sales Analysis: analysed 9994 orders with Python and SQL, built Power BI dashboard, found discount losses
+- Excel sales tracker with pivot tables for monthly reporting
+Education: B.Tech Computer Science, 2026
+Certifications: Data Analysis with Python`},
+ {label:"Python Developer (DEMO)",github:"",text:
+`Demo Candidate — Python Developer
+demo@example.com | Hyderabad
+Summary: Python developer who builds REST API services.
+Skills: Python, SQL, Git, REST API, Docker, JavaScript
+Projects:
+- Task API built with Python and SQL, deployed with Docker
+- Automation scripts for data cleaning
+Experience: Python Intern, 6 months
+Education: B.Tech Information Technology, 2025`},
+ {label:"AI Engineer (DEMO)",github:"",text:
+`Demo Candidate — AI Engineer
+demo@example.com | Remote
+Summary: AI engineer working on machine learning models.
+Skills: Python, Machine Learning, Deep Learning, Statistics, SQL, Git
+Projects:
+- Customer churn prediction model with scikit-learn, 85% accuracy
+- Image classifier with deep learning
+Education: M.Tech Artificial Intelligence, 2026
+Certifications: Machine Learning Specialization`},
+ {label:"Fresher Software Developer (DEMO)",github:"",text:
+`Demo Candidate — Fresher
+demo@example.com | Chennai
+Summary: Recent graduate seeking software developer role.
+Skills: Java, HTML, CSS, JavaScript, SQL, Communication
+Projects:
+- College event website with HTML, CSS and JavaScript
+- Library management system in Java with SQL database
+Education: B.E Computer Science, 2026`}
+];
+function renderDemos(){
+  $("demoCards").innerHTML=DEMOS.map((d,i)=>`
+    <div class="card feature"><span class="badge b-lim">DEMO — fictional</span>
+      <h3>${esc(d.label)}</h3>
+      <p class="muted small">${esc(d.text.split("\n")[2]||"")}</p>
+      <button class="btn small" onclick="loadDemo(${i})">▶️ Load &amp; Analyse Demo</button></div>`).join("");
+}
+async function loadDemo(i){
+  const d=DEMOS[i];
+  S.demo=true;
+  $("resumeText").value=d.text;
+  $("githubUser").value=d.github;
+  go("analyzer");
+  await runAnalysis();
+  toast("DEMO analysis loaded — fictional sample data");
+}
+
+/* ---------- share / WhatsApp / review (preserved features) ---------- */
+function shareTool(){
+  const data={title:"ProofResume AI",text:"Don't Just Claim Skills. Prove Them. Check your resume Proof Score — developed by Giridhar",url:TOOL_URL};
+  if(navigator.share) navigator.share(data).catch(()=>{});
+  else if(navigator.clipboard){ navigator.clipboard.writeText(TOOL_URL); toast("Link copied — paste anywhere to share 🔗"); }
+  else toast(TOOL_URL);
+}
+function whatsappShare(){
+  const text=S.scores
+    ?`🛡️ ProofResume AI\nMy Match Score: ${S.matchScore}% | Proof Score: ${S.proofScore}%\n${S.verdict}\nCheck yours: ${TOOL_URL}`
+    :`🛡️ ProofResume AI — Don't Just Claim Skills. Prove Them. Check your resume Proof Score: ${TOOL_URL}`;
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+}
+document.querySelectorAll("#stars span").forEach(s=>{
+  s.onclick=()=>{
+    S.rating=parseInt(s.dataset.r,10);
+    document.querySelectorAll("#stars span").forEach((x,i)=>x.style.color=i<S.rating?"#fbbf24":"#5b6b8f");
+  };
+});
+function submitReview(){
+  if(!S.rating){ toast("Please select a star rating first"); return; }
+  const c=$("reviewComment").value.trim();
+  const reviews=JSON.parse(localStorage.getItem("pr_reviews")||"[]");
+  reviews.push({rating:S.rating,comment:c,date:new Date().toISOString()});
+  localStorage.setItem("pr_reviews",JSON.stringify(reviews));
+  $("reviewThanks").textContent=`Thank you for your review! You rated us ${S.rating}/5 stars. 🙏`+(c?" Your review: "+c:"");
+  toast("Review submitted ⭐ Thank you!");
+}
+
+/* ---------- AI career assistant (honest rule-based, uses analysis context) ---------- */
+let chatOpened=false;
+function toggleChat(){
+  $("chatBox").classList.toggle("open");
+  if(!chatOpened){ chatOpened=true;
+    botSay("Hi! I'm the ProofResume Assistant. I answer from your current analysis — try: “Why is my match score low?”, “Which skills should I learn next?” or “Give me SQL interview questions.”");
+  }
+}
+function botSay(text){
+  const d=document.createElement("div"); d.className="msg bot"; d.textContent=text;
+  $("chatMsgs").appendChild(d); $("chatMsgs").scrollTop=1e9;
+}
+function sendChat(){
+  const input=$("chatInput"),q=input.value.trim();
+  if(!q) return;
+  const d=document.createElement("div"); d.className="msg user"; d.textContent=q;
+  $("chatMsgs").appendChild(d); input.value="";
+  setTimeout(()=>botSay(assistantAnswer(q.toLowerCase())),250);
+}
+function assistantAnswer(q){
+  const needAnalysis="Analyse your resume first (Resume Analyzer), then I can answer from your real scores.";
+  if(/sql/.test(q)&&/question|interview/.test(q))
+    return "SQL interview questions:\n• "+QUESTION_BANK.sql.join("\n• ");
+  if(/python/.test(q)&&/question|interview/.test(q))
+    return "Python interview questions:\n• "+QUESTION_BANK.python.join("\n• ");
+  if(/interview|question/.test(q)){
+    const skills=S.claimed.length?S.claimed:["python","sql"];
+    return "Practice these:\n"+skills.slice(0,3).flatMap(s=>(QUESTION_BANK[s]||[]).slice(0,1)).map(x=>"• "+x).join("\n")
+      +"\nOpen Interview Simulator for a full mock with a report.";
+  }
+  if(!S.scores) return needAnalysis;
+  if(/why.*(low|score)|match score/.test(q))
+    return `Your match score is ${S.matchScore}% for ${S.role?S.role.name:"the selected role"}. `
+      +(S.missing.length?`Main reason: missing keywords — ${S.missing.map(title).join(", ")}. Add them honestly in Skills + one project bullet.`
+                        :"You cover the required skills; raise it further with quantified project results.");
+  if(/improve|better|fix/.test(q))
+    return "Priority actions:\n"+strengthsWeaknesses().act.map((a,i)=>(i+1)+". "+a).join("\n");
+  if(/role|job|suit/.test(q))
+    return "Roles that suit your skills:\n"+rankRoles().slice(0,3).map(r=>`• ${r.name} — ${r.pct}% (missing: ${r.miss.map(title).join(", ")||"nothing"})`).join("\n");
+  if(/learn|next skill|roadmap/.test(q))
+    return S.missing.length
+      ?`Learn next: ${S.missing.map(title).join(", ")}. Open Learning Roadmap for a free-resource plan (freeCodeCamp, Kaggle Learn, Microsoft Learn...).`
+      :"You cover your target role. Deepen evidence: documented projects + README results.";
+  if(/github|evidence|proof/.test(q))
+    return S.reposChecked
+      ?`Proof Score ${S.proofScore}% — evidence found for ${S.proven.map(title).join(", ")||"none yet"}. `
+       +(S.unproven.length?`Add public projects for: ${S.unproven.map(title).join(", ")}. Missing public evidence is never dishonesty.`:"All claimed skills have evidence. 🎉")
+      :"Run Skill Verification with your GitHub username and I'll explain your evidence skill by skill.";
+  if(/project/.test(q))
+    return "Add one project that proves your weakest skill"
+      +(S.unproven.length?` (${title(S.unproven[0])})`:"")
+      +": small scope, real data, README with screenshots and results, pinned on GitHub.";
+  if(/score|ats|readiness/.test(q))
+    return Object.values(S.scores).map(sc=>`• ${sc.label}: ${sc.value}%`).join("\n")
+      +"\nClick any score in the dashboard to see its exact formula. These are estimates, not official ATS scores.";
+  return "I can help with: why your score is low, how to improve, suitable roles, skills to learn next, interview questions, project ideas and GitHub evidence. What would you like?";
+}
+
+/* ---------- settings ---------- */
+function clearAllData(){
+  ["pr_history","pr_reviews","pr_roadmap_done"].forEach(k=>localStorage.removeItem(k));
+  renderHistory(); toast("All local ProofResume data deleted 🗑️");
+}
+
+/* ---------- init ---------- */
+(function init(){
+  buildNav(); fillGapRoles(); renderDemos(); renderBuilder(); renderSimulator();
+  const savedTheme=localStorage.getItem("pr_theme");
+  if(savedTheme){ document.documentElement.dataset.theme=savedTheme;
+    $("themeBtn").textContent=savedTheme==="dark"?"🌙":"☀️"; }
+  $("dashScores").innerHTML='<p class="muted">No analysis yet — your real scores will appear here.</p>';
+  go("home");
+})();
 </script>
 </body>
 </html>
