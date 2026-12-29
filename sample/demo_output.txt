@@ -1,0 +1,36 @@
+(GitHub API unavailable: HTTP Error 403: rate limit exceeded — using cached proof data)
+==============================================================
+ProofResume AI — Result
+==============================================================
+Match Score : 76%
+Proof Score : 56%  (5/9 claimed skills have GitHub proof, 1 repos checked)
+
+PROOF CHECKER
+  [PROOF]   Python             -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
+  [PROOF]   Sql                -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
+  [PROOF]   Excel              -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
+  [PROOF]   Power Bi           -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
+  [PROOF]   Data Analysis      -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
+  [NO PROOF] Java               -> cheppav kani proof ledu
+  [NO PROOF] Html               -> cheppav kani proof ledu
+  [NO PROOF] Css                -> cheppav kani proof ledu
+  [NO PROOF] Git                -> cheppav kani proof ledu
+
+JOB KI KAVALSI RESUME LO LENI SKILLS
+  - Machine Learning
+  - Statistics
+  - Communication
+
+ONE-CHANGE SIMULATOR
+  'Java' ki okka project proof add chesthe: Proof Score 56% -> 67%
+
+RECRUITER 30-SECOND VIEW
+  Mundu kanipisthundi : Python, Sql, Excel (proof tho)
+  Doubt vastundi      : Java, Html, Css (proof ledu)
+
+COMPANY MODE
+  Startup style: GitHub projects + demo links mundu pettu, speed ga nerchukuntav ani chupinchu.
+
+TELUGU LO SIMPLE GA
+  Nee resume job ki 76% match avuthundi. Cheppina skills lo 5 ki GitHub lo proof undi, 4 ki ledu. Mundu 'Java' ki okka chinna project chesi GitHub lo pettu, appudu recruiter ki nammakam peruguthundi.
+==============================================================

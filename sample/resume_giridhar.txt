@@ -1,0 +1,24 @@
+J Giridhar
+Aspiring Data Analyst
+
+SUMMARY
+Aspiring Data Analyst skilled in Python, SQL and Excel, with a passion for
+turning raw data into meaningful insights.
+
+SKILLS
+Python, SQL, Microsoft Excel, Microsoft Power BI, HTML, CSS, Java, Git
+
+PROJECTS
+Retail Sales & Profit Analysis
+Analysed 9,994 retail orders (2015-2018) using Python, SQL, Excel and
+Power BI. Found Technology is the most profitable category and discounts
+above 20% consistently lose money. Includes 11 SQL queries, Python charts
+and an Excel summary workbook.
+GitHub: https://github.com/Giridharj2004/retail-sales-analysis
+
+CERTIFICATIONS
+Data Analysis with Python, Programming in Python, Java Programming
+
+EDUCATION
+Sri Venkateswara College of Engineering and Technology, Chittoor
+Diploma in Computer Science and Engineering, grade 8.9

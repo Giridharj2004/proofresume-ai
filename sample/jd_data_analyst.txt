@@ -1,0 +1,8 @@
+Data Analyst Intern — Bengaluru
+
+We are looking for a Data Analyst intern with strong Python and SQL skills.
+You will clean and analyse business data, build dashboards in Power BI,
+prepare reports in Excel, and present insights to the team.
+Knowledge of statistics and data analysis is required.
+Good communication skills are a plus.
+Experience with Git and machine learning basics will be an advantage.
