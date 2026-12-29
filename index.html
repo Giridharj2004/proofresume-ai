@@ -160,6 +160,21 @@ mark.del{background:rgba(248,113,113,.35);text-decoration:line-through;border-ra
 .stars{font-size:36px;cursor:pointer;color:#5b6b8f;letter-spacing:4px}
 footer{text-align:center;padding:36px 18px;color:var(--muted);border-top:1px solid var(--border)}
 .kbd{font-size:12px;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+
+/* smart post-upload */
+.workflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:16px 0;font-weight:700;font-size:13.5px}
+.workflow span{padding:8px 14px;border-radius:999px;background:var(--card2);border:1px solid var(--border)}
+.workflow span.on{background:var(--grad);color:#fff;border-color:transparent}
+.workflow i{color:var(--muted);font-style:normal}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:820px){.feature-grid{grid-template-columns:1fr}}
+.option-card{display:flex;flex-direction:column;gap:8px;transition:.25s;position:relative;overflow:hidden;margin-bottom:0}
+.option-card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad);opacity:.85}
+.option-card:hover{transform:translateY(-6px);border-color:var(--cyan);box-shadow:0 24px 60px rgba(59,130,246,.35)}
+.option-card .ico{font-size:36px}.option-card h3{margin:4px 0 0}.option-card p{flex:1;margin:0}
+.option-card .done{position:absolute;top:14px;right:14px}
+.resume-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;margin-bottom:18px}
+.resume-bar b{word-break:break-all}
 @media(max-width:900px){
   #sidebar{position:fixed;left:0;top:65px;z-index:55;background:var(--bg2);height:calc(100vh - 65px);
     transform:translateX(-105%);box-shadow:var(--shadow)}
@@ -194,6 +209,13 @@ footer{text-align:center;padding:36px 18px;color:var(--muted);border-top:1px sol
   Developed by <b class="grad-text">Giridhar</b> ❤️</div>
 </nav>
 <main id="main">
+<div class="card resume-bar hidden" id="resumeBar">
+  <span>✅</span><div style="flex:1;min-width:180px"><b id="resumeBarName"></b>
+  <div class="small muted" id="resumeBarMeta">Resume uploaded successfully — reused across all features</div></div>
+  <button class="btn small ghost" id="backOptionsBtn" onclick="go('options')">← Back to Options</button>
+  <button class="btn small ghost" onclick="changeResume()">🔄 Change Resume</button>
+  <button class="btn small ghost" onclick="removeResume()">🗑️ Remove</button>
+</div>
 <!-- ============ 1. LANDING / OVERVIEW ============ -->
 <section class="page" id="page-home">
   <div class="card hero">
@@ -284,6 +306,17 @@ footer{text-align:center;padding:36px 18px;color:var(--muted);border-top:1px sol
   </div>
 </section>
 
+<!-- ============ SMART POST-UPLOAD OPTIONS ============ -->
+<section class="page" id="page-options">
+  <div style="text-align:center">
+    <span class="chip">✅ Resume uploaded successfully</span>
+    <h2 style="font-size:clamp(28px,4.5vw,44px)">What would you like to do<br>with your <span class="grad-text">resume?</span></h2>
+    <div class="workflow"><span>1. Upload Resume</span><i>→</i><span class="on">2. Select Feature</span><i>→</i><span>3. Provide Required Details</span><i>→</i><span>4. View Results</span></div>
+    <p class="muted" id="optionsMeta">Choose one feature. Your resume is reused — no need to upload again.</p>
+  </div>
+  <div class="feature-grid" id="optionGrid"></div>
+</section>
+
 <!-- ============ 2. RESUME ANALYZER ============ -->
 <section class="page" id="page-analyzer">
   <h2>📄 Resume Analyzer</h2>
@@ -295,16 +328,22 @@ footer{text-align:center;padding:36px 18px;color:var(--muted);border-top:1px sol
       <span class="muted small">PDF • DOCX • TXT — max 10 MB</span>
       <input type="file" id="fileInput" accept=".pdf,.docx,.txt" class="hidden">
     </div>
+    <div id="uploadStatus" class="small" role="status"></div>
     <p id="fileName" class="small"></p>
+    <p class="hidden" id="uploadActions">
+      <button class="btn small ghost" onclick="changeResume()">🔄 Replace Resume</button>
+      <button class="btn small ghost" onclick="removeResume()">🗑️ Remove Resume</button>
+      <button class="btn small" onclick="usePastedResume()">✨ Continue with this resume →</button>
+    </p>
     <label>Or paste your resume text</label>
     <textarea id="resumeText" placeholder="Paste resume text here..." style="min-height:170px"></textarea>
     <label>GitHub username (for skill evidence check)</label>
-    <input id="githubUser" value="Giridharj2004" placeholder="e.g. Giridharj2004">
+    <input id="githubUser" placeholder="e.g. Giridharj2004 (optional)">
     <label>Company mode</label>
     <select id="companyMode">
       <option value="startup">Startup</option><option value="tcs">TCS</option><option value="amazon">Amazon</option>
     </select>
-    <p><button class="btn" id="analyseBtn" onclick="runAnalysis()">🔍 Analyse Resume</button>
+    <p><button class="btn" id="analyseBtn" onclick="runAnalysis()">🔍 Analyse Resume</button> <button class="btn ghost" onclick="usePastedResume()">✨ Continue to Options →</button>
     <button class="btn ghost" onclick="go('demo')">Try a demo resume</button></p>
     <p class="small muted">Scores are transparent estimates from rules shown in the tool — not official ATS scores.</p>
   </div>
@@ -415,6 +454,7 @@ footer{text-align:center;padding:36px 18px;color:var(--muted);border-top:1px sol
   Answers are evaluated on relevance and completeness only — never appearance, accent or personality.</p>
   <div class="card">
     <div class="grid c3">
+      <div><label>Target role</label><select id="ivRole"></select></div>
       <div><label>Interview mode</label>
         <select id="ivMode">
           <option>HR Interview</option><option>Technical Interview</option>
@@ -454,8 +494,11 @@ footer{text-align:center;padding:36px 18px;color:var(--muted);border-top:1px sol
   <p class="muted">Generated from your actual skill gaps. Every resource below is real and 100% free —
   freeCodeCamp, MDN, Microsoft Learn, Kaggle Learn, W3Schools, SQLBolt, Python.org. No paid courses.</p>
   <div class="card">
-    <label>Roadmap length</label>
-    <select id="rmDays"><option>7</option><option>14</option><option selected>30</option><option>60</option><option>90</option></select>
+    <div class="grid c3">
+      <div><label>Target role</label><select id="rmRole"></select></div>
+      <div><label>Available study time</label><select id="rmStudy"><option>30 minutes/day</option><option selected>1 hour/day</option><option>2 hours/day</option><option>3+ hours/day</option></select></div>
+      <div><label>Roadmap length (days)</label>
+    <select id="rmDays"><option>7</option><option>14</option><option selected>30</option><option>60</option><option>90</option></select></div></div>
     <p><button class="btn" onclick="buildRoadmap()">🗺️ Generate My Roadmap</button></p>
     <div id="roadmapResult"><p class="muted">Run a skill gap analysis first for a personalised plan.</p></div>
   </div>
@@ -684,7 +727,7 @@ const FREE_RESOURCES = {
   "leadership":[["freeCodeCamp leadership articles","https://www.freecodecamp.org/news/search/?query=leadership"]]
 };
 const NAV = [
-  ["home","🏠","Overview Dashboard"],["analyzer","📄","Resume Analyzer"],["matcher","🎯","Job Matcher"],
+  ["home","🏠","Overview Dashboard"],["analyzer","📄","Resume Analyzer"],["options","✨","Feature Options"],["matcher","🎯","Job Matcher"],
   ["verify","🛡️","Skill Verification"],["builder","✍️","AI Resume Builder"],["beforeafter","🔀","Before vs After"],
   ["interview","🎤","Interview Simulator"],["gap","🧭","Skill Gap Analysis"],["roadmap","🗺️","Learning Roadmap"],
   ["simulator","🎚️","Score Simulator"],["recruiter","🧑‍💼","Recruiter Portal"],["report","⚡","30-Second View & Report"],
@@ -693,7 +736,7 @@ const NAV = [
 /* global state */
 const S = { resumeText:"", claimed:[], sections:{}, scores:null, role:null, jd:"",
   required:[], matched:[], missing:[], matchScore:0, evidence:{}, repos:[], reposChecked:0,
-  proofScore:0, proven:[], unproven:[], demo:false, candidates:[], rating:0, verdict:"" };
+  proofScore:0, proven:[], unproven:[], demo:false, candidates:[], rating:0, verdict:"", fileName:"", visited:{} };
 
 function toast(msg){
   const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
@@ -708,6 +751,7 @@ function go(page){
   if(page==="simulator") renderSimulator();
   if(page==="history") renderHistory();
   if(page==="report") renderReport();
+  if($("backOptionsBtn")) $("backOptionsBtn").classList.toggle("hidden",page==="options"||page==="analyzer");
 }
 function buildNav(){
   $("navList").innerHTML = NAV.map(([id,ico,label]) =>
@@ -870,10 +914,11 @@ async function readResumeFile(file){
     }
     if(!text.trim()) throw new Error("No text could be extracted from this file");
     $("resumeText").value=text.trim();
-    $("fileName").textContent="✅ "+file.name+" read successfully. Now click Analyse Resume.";
-    toast("Resume loaded ✅");
+    setResume(text.trim(),file.name);
+    toast("Resume uploaded successfully ✅ Choose a feature");
   }catch(err){
     $("fileName").textContent="⚠️ Could not read file: "+err.message+". You can paste the resume text instead.";
+    $("uploadStatus").innerHTML='<span class="badge b-none">Upload failed</span> <span class="muted">'+esc(err.message)+'</span>';
     toast("File read failed — paste text instead");
   }
 }
@@ -882,7 +927,7 @@ async function readResumeFile(file){
 async function runAnalysis(){
   const text=$("resumeText").value.trim();
   if(!text){ toast("Upload your resume or paste the text first"); return; }
-  S.resumeText=text; S.claimed=extractSkills(text); S.sections=extractSections(text);
+  S.resumeText=text; S.claimed=extractSkills(text); S.sections=extractSections(text); syncResumeBar(); saveSession();
   const btn=$("analyseBtn"); btn.disabled=true; btn.textContent="⏳ Analysing...";
   try{
     // default role = best related role, so scores are meaningful immediately
@@ -1280,6 +1325,7 @@ const HR_QUESTIONS=["Tell me about yourself.","Why should we hire you?","What is
 let iv={questions:[],idx:0,answers:[],timer:null,seconds:0};
 function startInterview(){
   const mode=$("ivMode").value, level=$("ivLevel").value, count=parseInt($("ivCount").value,10);
+  const ivRole=ROLES.find(r=>r.name===($("ivRole")?$("ivRole").value:""));
   let pool=[];
   const skillQs=skills=>skills.flatMap(s=>(QUESTION_BANK[s]||[]).map(q=>({q,skill:s})));
   if(mode==="HR Interview") pool=HR_QUESTIONS.map(q=>({q,skill:"communication"}));
@@ -1294,7 +1340,7 @@ function startInterview(){
       {q:"Which project are you most proud of, and what evidence can you show?",skill:"projects"}];
   else if(mode.includes("Job Description"))
     pool=[...skillQs(S.required),...S.missing.map(s=>({q:`This job needs ${title(s)}. How are you learning it?`,skill:s}))];
-  else pool=[...skillQs(S.claimed),...skillQs(S.missing)];
+  else pool=[...skillQs(ivRole?ivRole.skills:S.claimed),...skillQs(S.claimed),...skillQs(S.missing)];
   if(!pool.length) pool=HR_QUESTIONS.map(q=>({q,skill:"communication"}));
   pool=[...new Map(pool.map(x=>[x.q,x])).values()];
   // deterministic shuffle by level so harder modes surface deeper questions later
@@ -1422,6 +1468,8 @@ function renderGap(){
 /* ---------- learning roadmap (free resources only) ---------- */
 function buildRoadmap(){
   const days=parseInt($("rmDays").value,10);
+  if($("rmRole")&&$("rmRole").value) $("gapRole").value=$("rmRole").value;
+  const study=$("rmStudy")?$("rmStudy").value:"1 hour/day";
   let topics=[];
   if(S.claimed.length){ const g=gapData(); topics=[...g.missing,...g.partial]; }
   if(!topics.length) topics=S.missing.length?S.missing:["sql","python","power bi"];
@@ -1454,7 +1502,7 @@ function buildRoadmap(){
     then re-run ProofResume AI to measure your new Proof Score.</p>
     <h3>Progress: <span id="rmProgress">0%</span></h3>
     <div class="bar"><div id="rmBar" style="width:0%"></div></div></div>`;
-  $("roadmapResult").innerHTML=html;
+  $("roadmapResult").innerHTML=`<div class="card"><h3>🗺️ ${days}-day roadmap — ${esc($("gapRole").value)}</h3><p class="muted">Daily tasks sized for <b>${esc(study)}</b>. Tick tasks to track progress.</p></div>`+html;
   updateRoadmapProgress();
   toast(days+"-day roadmap generated from your skill gaps");
 }
@@ -1735,9 +1783,8 @@ async function loadDemo(i){
   S.preferredRole=d.label.replace(" (DEMO)","");
   $("resumeText").value=d.text;
   $("githubUser").value=d.github;
-  go("analyzer");
-  await runAnalysis();
-  toast("DEMO analysis loaded — fictional sample data");
+  setResume(d.text,d.label+" (demo resume)");
+  toast("DEMO resume loaded — fictional sample data. Choose a feature");
 }
 
 /* ---------- share / WhatsApp / review (preserved features) ---------- */
@@ -1833,14 +1880,97 @@ function clearAllData(){
   renderHistory(); toast("All local ProofResume data deleted 🗑️");
 }
 
+
+/* ---------- smart post-upload feature selection ---------- */
+const FEATURES=[
+ ["analyze","📊","Analyze My Resume","ATS compatibility, resume quality score, strengths, weaknesses and improvement suggestions."],
+ ["match","🎯","Match Resume with Job","Paste a job description for a compatibility score, missing skills and keyword matching."],
+ ["verify","🛡️","Verify My Skills","GitHub profile analysis, project evidence, skill proof score and supporting repositories."],
+ ["improve","✍️","Improve My Resume","Professional summary, better project descriptions and before-and-after comparison."],
+ ["interview","🎤","Practice Interview","Resume-based technical and HR questions with answer evaluation and performance feedback."],
+ ["gaps","🧭","Find Skill Gaps","Missing skills compared with your target role, with recommended improvements."],
+ ["roadmap","🗺️","Generate Learning Roadmap","Personalised daily tasks, projects and practice with progress tracking."],
+ ["roles","💼","Find Suitable Job Roles","Recommended career roles with compatibility and required skills."],
+ ["report","📑","Generate Full Report","Complete analysis, skill verification, job matching, recommendations and downloadable PDF."]
+];
+function renderOptions(){
+  $("optionGrid").innerHTML=FEATURES.map(([key,ico,t,d])=>`
+    <div class="card option-card">
+      ${S.visited[key]?'<span class="badge b-strong done">✓ Explored</span>':""}
+      <div class="ico">${ico}</div><h3>${t}</h3><p class="muted">${d}</p>
+      <button class="btn small" onclick="openFeature('${key}')">Explore →</button>
+    </div>`).join("");
+  if(S.fileName) $("optionsMeta").innerHTML="Using <b>"+esc(S.fileName)+"</b> • "+S.claimed.length+
+    " skills detected • explore multiple features, results stay in this session.";
+}
+function syncResumeBar(){
+  const has=!!S.resumeText;
+  $("resumeBar").classList.toggle("hidden",!has);
+  if(has){ $("resumeBarName").textContent="📄 "+(S.fileName||"Pasted resume");
+    $("resumeBarMeta").textContent="✅ Uploaded successfully • "+S.sections.words+" words • "+S.claimed.length+" skills detected • reused across all features"; }
+  $("uploadActions").classList.toggle("hidden",!has);
+  if(has) $("fileName").textContent="✅ "+(S.fileName||"Resume")+" uploaded successfully.";
+  renderOptions();
+}
+function saveSession(){
+  try{ sessionStorage.setItem("pr_session",JSON.stringify({text:S.resumeText,fileName:S.fileName,visited:S.visited,demo:S.demo})); }catch(e){}
+}
+function setResume(text,fileName){
+  if(!text||!text.trim()){ toast("Resume text is empty — try another file or paste text"); return false; }
+  S.resumeText=text.trim(); S.fileName=fileName||"Pasted resume";
+  $("resumeText").value=S.resumeText;
+  S.claimed=extractSkills(S.resumeText); S.sections=extractSections(S.resumeText);
+  S.evidence={}; S.repos=[]; S.reposChecked=0; S.proofScore=0; S.proven=[]; S.unproven=[];
+  const ranked=rankRoles(); if(ranked[0]) selectRole(ranked[0],false);
+  computeScores(); renderRoles(); renderDashboard();
+  $("analyzerResult").classList.add("hidden");
+  $("uploadStatus").innerHTML='<span class="badge b-strong">✅ Upload successful</span>';
+  syncResumeBar(); saveSession(); go("options");
+  return true;
+}
+function usePastedResume(){
+  const text=$("resumeText").value.trim();
+  if(!text){ toast("Upload your resume or paste the text first"); return; }
+  if(text===S.resumeText&&S.fileName){ go("options"); return; }
+  S.demo=false; setResume(text,S.fileName&&text===S.resumeText?S.fileName:"Pasted resume");
+}
+function changeResume(){ go("analyzer"); setTimeout(()=>$("fileInput").click(),60); }
+function removeResume(){
+  S.resumeText="";S.fileName="";S.claimed=[];S.sections={};S.scores=null;S.role=null;S.jd="";
+  S.required=[];S.matched=[];S.missing=[];S.matchScore=0;S.evidence={};S.repos=[];S.reposChecked=0;
+  S.proofScore=0;S.proven=[];S.unproven=[];S.visited={};S.demo=false;S.verdict="";
+  $("resumeText").value="";$("fileInput").value="";$("fileName").textContent="";$("uploadStatus").innerHTML="";
+  $("analyzerResult").classList.add("hidden");
+  try{sessionStorage.removeItem("pr_session");}catch(e){}
+  syncResumeBar(); go("analyzer"); toast("Resume removed. Upload a new one to continue.");
+}
+async function openFeature(key){
+  if(!S.resumeText){ toast("Upload your resume first"); go("analyzer"); return; }
+  S.visited[key]=true; saveSession(); renderOptions();
+  if(key==="analyze"){ go("analyzer"); if($("analyzerResult").classList.contains("hidden")) await runAnalysis(); }
+  else if(key==="match"){ renderRoles(); go("matcher"); setTimeout(()=>$("jdText").focus(),80); }
+  else if(key==="verify"){ go("verify"); setTimeout(()=>$("verifyUser").focus(),80); }
+  else if(key==="improve"){ go("builder"); importToBuilder(); }
+  else if(key==="interview"){ go("interview"); }
+  else if(key==="gaps"){ go("gap"); renderGap(); }
+  else if(key==="roadmap"){ go("roadmap"); }
+  else if(key==="roles"){ renderRoles(); go("matcher"); }
+  else if(key==="report"){ computeScores(); renderReport(); go("report"); }
+}
+
 /* ---------- init ---------- */
 (function init(){
-  buildNav(); fillGapRoles(); renderDemos(); renderBuilder(); renderSimulator();
+  buildNav(); fillGapRoles(); renderDemos(); renderBuilder(); renderSimulator(); renderOptions();
+  ["ivRole","rmRole"].forEach(id=>{ if($(id)) $(id).innerHTML=ROLES.map(r=>`<option>${esc(r.name)}</option>`).join(""); });
   const savedTheme=localStorage.getItem("pr_theme");
   if(savedTheme){ document.documentElement.dataset.theme=savedTheme;
     $("themeBtn").textContent=savedTheme==="dark"?"🌙":"☀️"; }
   $("dashScores").innerHTML='<p class="muted">No analysis yet — your real scores will appear here.</p>';
   go("home");
+  try{ const saved=JSON.parse(sessionStorage.getItem("pr_session")||"null");
+    if(saved&&saved.text){ S.visited=saved.visited||{}; S.demo=!!saved.demo;
+      $("resumeText").value=saved.text; setResume(saved.text,saved.fileName||"Pasted resume"); }
+  }catch(e){}
 })();
 </script>
 </body>
