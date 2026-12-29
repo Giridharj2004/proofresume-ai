@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProofResume AI — Skill cheppadam kaadhu, proof chupinchadam</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #f4f2ee; color: #1c1c1c; }
+  header { background: #0a66c2; color: #fff; padding: 28px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 34px; }
+  header p { margin: 8px 0 0; opacity: .92; }
+  main { max-width: 920px; margin: 24px auto; padding: 0 16px 40px; }
+  .card { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 18px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  label { font-weight: 600; display: block; margin: 12px 0 6px; }
+  textarea, input, select { width: 100%; padding: 10px; border: 1px solid #ccc;
+    border-radius: 8px; font-size: 15px; }
+  textarea { min-height: 130px; }
+  button { background: #0a66c2; color: #fff; border: 0; border-radius: 24px;
+    padding: 13px 30px; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 16px; }
+  button:hover { background: #084d92; }
+  .scores { display: flex; gap: 16px; flex-wrap: wrap; }
+  .score { flex: 1; min-width: 200px; text-align: center; background: #eef4fb;
+    border-radius: 12px; padding: 18px; }
+  .score .num { font-size: 44px; font-weight: 800; color: #0a66c2; }
+  .proof { color: #137333; font-weight: 600; }
+  .noproof { color: #b3261e; font-weight: 600; }
+  li { margin: 6px 0; }
+  #result { display: none; }
+  .telugu { background: #fff8e1; border-radius: 10px; padding: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🩺 ProofResume AI</h1>
+  <p>Skill cheppadam kaadhu, proof chupinchadam — claiming a skill is not enough, show the proof.</p>
+</header>
+<main>
+  <div class="card">
+    <label>Resume text</label>
+    <textarea id="resume">J Giridhar — Aspiring Data Analyst
+Skills: Python, SQL, Microsoft Excel, Microsoft Power BI, HTML, CSS, Java, Git
+Project: Retail Sales &amp; Profit Analysis — analysed 9,994 retail orders using Python, SQL, Excel and Power BI. 11 SQL queries, Python charts, Excel summary workbook.
+Certifications: Data Analysis with Python, Programming in Python, Java Programming</textarea>
+
+    <label>Job description</label>
+    <textarea id="jd">Data Analyst Intern, Bengaluru. Strong Python and SQL skills. Build dashboards in Power BI, prepare reports in Excel, present insights. Statistics and data analysis required. Communication skills a plus. Git and machine learning basics an advantage.</textarea>
+
+    <label>GitHub username (proof check kosam)</label>
+    <input id="github" value="Giridharj2004">
+
+    <label>Company mode</label>
+    <select id="company">
+      <option value="startup">Startup</option>
+      <option value="tcs">TCS</option>
+      <option value="amazon">Amazon</option>
+    </select>
+
+    <button onclick="analyse()">Check My Proof Score</button>
+  </div>
+
+  <div class="card" id="result">
+    <div class="scores">
+      <div class="score"><div class="num" id="matchScore">–</div>Match Score</div>
+      <div class="score"><div class="num" id="proofScore">–</div>Proof Score</div>
+    </div>
+    <h3>Proof Checker</h3>
+    <ul id="proofList"></ul>
+    <h3>Missing skills</h3>
+    <ul id="missingList"></ul>
+    <h3>One-Change Simulator</h3>
+    <p id="simulator"></p>
+    <h3>Recruiter 30-Second View</h3>
+    <p id="recruiter"></p>
+    <h3>Company Mode</h3>
+    <p id="companyTip"></p>
+    <h3>Telugu lo simple ga</h3>
+    <p class="telugu" id="telugu"></p>
+  </div>
+</main>
+
+<script>
+const SKILLS = {
+  "python":["python"], "sql":["sql","mysql","postgresql"],
+  "excel":["excel","microsoft excel"], "power bi":["power bi","powerbi"],
+  "tableau":["tableau"], "machine learning":["machine learning","sklearn"],
+  "data analysis":["data analysis","data analytics","eda"],
+  "statistics":["statistics","statistical"], "java":["java"],
+  "html":["html"], "css":["css"], "javascript":["javascript"],
+  "git":["git","github"], "aws":["aws"], "communication":["communication"]
+};
+const HINTS = {
+  "python":["python",".py"], "sql":["sql","queries"],
+  "excel":["excel",".xlsx","workbook"], "power bi":["power bi","powerbi","dashboard"],
+  "tableau":["tableau"], "machine learning":["machine learning","model","prediction"],
+  "data analysis":["analysis","analytics","eda","insights"],
+  "statistics":["statistics"], "java":["java"], "html":["html"], "css":["css"],
+  "javascript":["javascript",".js"], "git":["github"], "aws":["aws"],
+  "communication":[]
+};
+const TIPS = {
+  tcs:"TCS style: certifications + academics strong ga chupinchu, formal summary pettu.",
+  amazon:"Amazon style: numbers tho results chupinchu (STAR format), ownership examples pettu.",
+  startup:"Startup style: GitHub projects + demo links mundu pettu, speed ga nerchukuntav ani chupinchu."
+};
+const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
+
+function extract(text){
+  text = text.toLowerCase();
+  return Object.keys(SKILLS).filter(s =>
+    SKILLS[s].some(a => new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(text)));
+}
+
+async function fetchProof(username){
+  const repos = await (await fetch(
+    `https://api.github.com/users/${username}/repos?per_page=100`)).json();
+  if (!Array.isArray(repos)) throw new Error("GitHub user not found / rate limit");
+  const out = [];
+  for (const r of repos.filter(r => !r.fork).slice(0, 8)) {
+    let files = [];
+    try {
+      const tree = await (await fetch(
+        `https://api.github.com/repos/${username}/${r.name}/git/trees/${r.default_branch}?recursive=1`)).json();
+      files = (tree.tree || []).map(t => t.path.toLowerCase());
+    } catch(e) {}
+    out.push({name:r.name, url:r.html_url,
+      hay:(r.name+" "+(r.description||"")+" "+(r.language||"")+" "+files.join(" ")).toLowerCase()});
+  }
+  return out;
+}
+
+async function analyse(){
+  const resume = document.getElementById("resume").value;
+  const jd = document.getElementById("jd").value;
+  const user = document.getElementById("github").value.trim();
+  const company = document.getElementById("company").value;
+
+  const claimed = extract(resume), required = extract(jd);
+  const matched = required.filter(s => claimed.includes(s));
+  const missing = required.filter(s => !claimed.includes(s));
+  const match = required.length ? Math.round(100 * matched.length / required.length) : 0;
+
+  let repos = [], note = "";
+  try { repos = await fetchProof(user); }
+  catch(e) { note = " (GitHub check avvaledu: " + e.message + ")"; }
+
+  const proof = {};
+  for (const s of claimed) {
+    const hit = repos.find(r => (HINTS[s]||[s]).some(h => r.hay.includes(h)));
+    proof[s] = hit ? hit : null;
+  }
+  const proven = claimed.filter(s => proof[s]);
+  const unproven = claimed.filter(s => !proof[s]);
+  const proofScore = claimed.length ? Math.round(100 * proven.length / claimed.length) : 0;
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("matchScore").textContent = match + "%";
+  document.getElementById("proofScore").textContent = proofScore + "%";
+  document.getElementById("proofList").innerHTML = claimed.map(s =>
+    proof[s]
+      ? `<li><span class="proof">✅ PROOF</span> ${title(s)} → <a href="${proof[s].url}" target="_blank">${proof[s].name}</a></li>`
+      : `<li><span class="noproof">⚠️ NO PROOF</span> ${title(s)} → cheppav kani proof ledu</li>`
+  ).join("") + (note ? `<li>${note}</li>` : "");
+  document.getElementById("missingList").innerHTML =
+    missing.length ? missing.map(s => `<li>${title(s)}</li>`).join("") : "<li>Emi ledu 🎉</li>";
+  document.getElementById("simulator").textContent = unproven.length
+    ? `'${title(unproven[0])}' ki okka project proof add chesthe: Proof Score ${proofScore}% → ${Math.round(100*(proven.length+1)/claimed.length)}%`
+    : "Anni skills ki proof undi!";
+  document.getElementById("recruiter").innerHTML =
+    `Mundu kanipisthundi: <b>${proven.slice(0,3).map(title).join(", ") || "emi clear ga ledu"}</b> (proof tho)` +
+    (unproven.length ? `<br>Doubt vastundi: <b>${unproven.slice(0,3).map(title).join(", ")}</b> (proof ledu)` : "");
+  document.getElementById("companyTip").textContent = TIPS[company];
+  document.getElementById("telugu").textContent =
+    `Nee resume job ki ${match}% match avuthundi. Cheppina skills lo ${proven.length} ki GitHub lo proof undi, ${unproven.length} ki ledu.` +
+    (unproven.length ? ` Mundu '${title(unproven[0])}' ki okka chinna project chesi GitHub lo pettu, appudu recruiter ki nammakam peruguthundi.` : " Super!");
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+</script>
+</body>
+</html>
