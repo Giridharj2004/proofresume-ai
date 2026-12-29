@@ -11,26 +11,26 @@ PROOF CHECKER
   [PROOF]   Excel              -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
   [PROOF]   Power Bi           -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
   [PROOF]   Data Analysis      -> retail-sales-analysis (https://github.com/Giridharj2004/retail-sales-analysis)
-  [NO PROOF] Java               -> cheppav kani proof ledu
-  [NO PROOF] Html               -> cheppav kani proof ledu
-  [NO PROOF] Css                -> cheppav kani proof ledu
-  [NO PROOF] Git                -> cheppav kani proof ledu
+  [NO PROOF] Java               -> claimed, but no proof found
+  [NO PROOF] Html               -> claimed, but no proof found
+  [NO PROOF] Css                -> claimed, but no proof found
+  [NO PROOF] Git                -> claimed, but no proof found
 
-JOB KI KAVALSI RESUME LO LENI SKILLS
+SKILLS THE JOB NEEDS THAT THE RESUME LACKS
   - Machine Learning
   - Statistics
   - Communication
 
 ONE-CHANGE SIMULATOR
-  'Java' ki okka project proof add chesthe: Proof Score 56% -> 67%
+  Add one project as proof for 'Java': Proof Score 56% -> 67%
 
 RECRUITER 30-SECOND VIEW
-  Mundu kanipisthundi : Python, Sql, Excel (proof tho)
-  Doubt vastundi      : Java, Html, Css (proof ledu)
+  Seen first          : Python, Sql, Excel (with proof)
+  Creates doubt       : Java, Html, Css (no proof)
 
 COMPANY MODE
-  Startup style: GitHub projects + demo links mundu pettu, speed ga nerchukuntav ani chupinchu.
+  Startup style: put GitHub projects and demo links first, show you learn fast.
 
-TELUGU LO SIMPLE GA
-  Nee resume job ki 76% match avuthundi. Cheppina skills lo 5 ki GitHub lo proof undi, 4 ki ledu. Mundu 'Java' ki okka chinna project chesi GitHub lo pettu, appudu recruiter ki nammakam peruguthundi.
+SIMPLE EXPLANATION
+  Your resume matches this job by 76%. Claimed skills with GitHub proof: 5; without proof: 4. First, build one small project for 'Java' and put it on GitHub. That builds recruiter trust.
 ==============================================================
