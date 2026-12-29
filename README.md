@@ -22,7 +22,20 @@ produces a **Proof Score** alongside the Match Score.
 6. **Company Mode** — TCS / Amazon / Startup style resume tips.
 7. **Simple Explanation** — the result explained in plain words.
 
-## How to run
+## Streamlit tool
+
+The tool version is `app.py` — upload your resume first, see roles
+related to your resume, select one, then check your Proof Score.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Deploy free on Streamlit Community Cloud (share.streamlit.io):
+connect this repository and set the main file to `app.py`.
+
+## How to run (command line)
 
 ```bash
 python3 proofresume.py \
