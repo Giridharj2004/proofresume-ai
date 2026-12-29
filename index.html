@@ -887,7 +887,8 @@ async function runAnalysis(){
   try{
     // default role = best related role, so scores are meaningful immediately
     const ranked=rankRoles();
-    selectRole(ranked[0],false);
+    const preferred=S.preferredRole?ranked.find(r=>r.name===S.preferredRole):null;
+    selectRole(preferred||ranked[0],false);
     const user=cleanGithubUser($("githubUser").value);
     if(user) await verifySkills(user,false);
     computeScores();
@@ -1299,6 +1300,12 @@ function startInterview(){
   // deterministic shuffle by level so harder modes surface deeper questions later
   pool.sort((a,b)=>a.q.length-b.q.length);
   if(level==="Advanced") pool.reverse();
+  const fillers=[...HR_QUESTIONS.map(q=>({q,skill:"communication"})),
+    {q:"Describe a difficult problem you solved. What was your approach?",skill:"problem solving"},
+    {q:"How do you keep your technical skills up to date?",skill:"learning"},
+    {q:"Tell me about a project where you used data to make a decision.",skill:"data analysis"}];
+  for(const f of fillers){ if(pool.length>=count) break;
+    if(!pool.some(x=>x.q===f.q)) pool.push(f); }
   iv={questions:pool.slice(0,count),idx:0,answers:[],timer:null,seconds:0};
   clearInterval(iv.timer);
   iv.timer=setInterval(()=>{iv.seconds++;
@@ -1725,6 +1732,7 @@ function renderDemos(){
 async function loadDemo(i){
   const d=DEMOS[i];
   S.demo=true;
+  S.preferredRole=d.label.replace(" (DEMO)","");
   $("resumeText").value=d.text;
   $("githubUser").value=d.github;
   go("analyzer");
