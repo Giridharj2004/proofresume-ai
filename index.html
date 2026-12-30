@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ProofResume AI 2.0 — Don't Just Claim Skills. Prove Them.</title>
+<title>ProofResume AI 3.0 — Don't Just Claim Skills. Prove Them.</title>
 <meta name="description" content="AI-powered resume intelligence that verifies skills against real GitHub project evidence, analyses job compatibility, identifies skill gaps and helps candidates become job-ready. Developed by Giridhar.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L85 20 V50 C85 75 68 90 50 97 C32 90 15 75 15 50 V20 Z' fill='%232563eb'/%3E%3Cpath d='M32 52 L45 65 L70 38' stroke='white' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -223,12 +223,39 @@ table{display:block;overflow-x:auto;max-width:100%}
 @media(max-width:560px){.feature-grid{grid-template-columns:1fr}.top-indicator{display:none}
  #topbar{gap:8px;padding:10px 12px}.logo{font-size:16px}#topbar .btn{display:none}
  .btn{min-height:44px}.resume-bar{top:64px}.resume-bar .btn{flex:1}}
+
+/* ===== 3.0 compact premium ===== */
+.btn{height:36px;min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;border-radius:8px;transition:all .18s ease;box-shadow:0 4px 14px rgba(99,102,241,.22)}
+.btn.small{height:34px;min-height:34px;padding:0 12px;font-size:13px}
+.btn:hover{filter:brightness(1.12);box-shadow:0 6px 18px rgba(99,102,241,.32);transform:none}
+.btn:active{transform:scale(.97)} .btn:disabled{opacity:.45}
+.btn .ico-sm,.btn svg{width:15px;height:15px}
+.icon-btn{height:36px;border-radius:8px;padding:0 12px}
+.option-card{min-height:150px;padding:18px}
+.option-card .ico{width:38px;height:38px;font-size:19px;border-radius:10px}
+.primary-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.secondary-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.score-ring:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.builder-split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.builder-tabs{display:none;gap:8px;margin-bottom:12px}
+.bullet-row{border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;background:var(--card2)}
+mark.add{background:rgba(16,185,129,.35);color:inherit}
+.evidence-strong{color:var(--success)} .status-met{color:var(--success)} .status-partial{color:var(--amber)} .status-none{color:var(--red)}
+@media(max-width:900px){.primary-tools{grid-template-columns:1fr}.edit-grid,.builder-split{grid-template-columns:1fr}
+ .builder-tabs{display:flex}.builder-split.show-preview .builder-edit{display:none}.builder-split:not(.show-preview) .builder-preview-wrap{display:none}}
+@media(max-width:560px){.btn,.btn.small{min-height:44px;height:44px}.nav-item{min-height:44px}}
+@media print{section.page.printing .card,section.page.printing .no-print{display:none!important}
+ section.page.printing #resumePreview{display:block!important;box-shadow:none;page-break-inside:avoid;break-inside:avoid}
+ section.page.printing #resumePreview h4{page-break-after:avoid;break-after:avoid}
+ section.page.printing #resumePreview li,section.page.printing #resumePreview p{page-break-inside:avoid;break-inside:avoid}
+ @page{margin:14mm}}
 </style>
 </head>
 <body>
 <header id="topbar">
   <button class="icon-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
-  <div class="logo"><span class="shield">🛡️</span> ProofResume&nbsp;<span class="grad-text">AI 2.0</span></div>
+  <div class="logo"><span class="shield">🛡️</span> ProofResume&nbsp;<span class="grad-text">AI 3.0</span></div>
   <span id="pageTitle">Dashboard</span><div class="spacer"></div><span class="top-indicator" id="activeResume">No resume</span><span class="top-indicator hidden" id="demoIndicator">Demo mode</span>
   <button class="icon-btn" id="themeBtn" title="Light / dark mode">🌙</button>
   <button class="btn small" onclick="shareTool()">🔗 Share</button>
@@ -246,7 +273,7 @@ table{display:block;overflow-x:auto;max-width:100%}
   <span class="success-dot" aria-label="Upload successful"></span><div style="flex:1;min-width:180px"><b id="resumeBarName"></b>
   <div class="small muted" id="resumeBarMeta">Resume uploaded successfully — reused across all features</div></div>
   <button class="btn small ghost" id="backOptionsBtn" onclick="go('options')">← Back to Tools</button>
-  <button class="btn small ghost" onclick="changeResume()">↻ Change Resume</button>
+  <button class="btn small ghost" onclick="changeResume()">↻ Replace Resume</button>
   <button class="btn small ghost" onclick="removeResume()">🗑️ Remove</button>
 </div>
 <!-- ============ 1. LANDING / OVERVIEW ============ -->
@@ -347,7 +374,7 @@ table{display:block;overflow-x:auto;max-width:100%}
     <div class="workflow"><span>Upload Resume</span><i>→</i><span class="on">Choose Tool</span><i>→</i><span>Enter Required Details</span><i>→</i><span>Generate Results</span><i>→</i><span>Explore Next Tool</span></div>
     <p class="muted" id="optionsMeta">Choose one feature. Your resume is reused — no need to upload again.</p>
   </div>
-  <div class="feature-grid" id="optionGrid"></div>
+  <div class="primary-tools" id="optionGrid"></div><h3 style="text-align:center;margin-top:26px">More tools</h3><div class="secondary-tools" id="secondaryTools"></div>
 </section>
 
 <!-- ============ 2. RESUME ANALYZER ============ -->
@@ -364,7 +391,7 @@ table{display:block;overflow-x:auto;max-width:100%}
     <div class="progress-track hidden" id="uploadProgressWrap"><div id="uploadProgress"></div></div><div id="uploadStatus" class="small" role="status"></div>
     <p id="fileName" class="small"></p>
     <p class="hidden" id="uploadActions">
-      <button class="btn small ghost" onclick="changeResume()">🔄 Replace Resume</button>
+      <button class="btn small ghost" onclick="changeResume()">↻ Replace Resume</button>
       <button class="btn small ghost" onclick="removeResume()">🗑️ Remove Resume</button>
       <button class="btn small" onclick="usePastedResume()">✨ Continue with this resume →</button>
     </p>
@@ -376,11 +403,20 @@ table{display:block;overflow-x:auto;max-width:100%}
     <select id="companyMode">
       <option value="startup">Startup</option><option value="tcs">TCS</option><option value="amazon">Amazon</option>
     </select>
-    <p><button class="btn" id="analyseBtn" onclick="runAnalysis()">🔍 Analyse Resume</button> <button class="btn ghost" onclick="usePastedResume()">✨ Continue to Options →</button>
+    <p><button class="btn" id="analyseBtn" onclick="runAnalysis()">Analyze Resume →</button> <button class="btn ghost" onclick="usePastedResume()">✨ Continue to Options →</button>
     <button class="btn ghost" onclick="go('demo')">Try a demo resume</button></p>
     <p class="small muted">Scores are transparent estimates from rules shown in the tool — not official ATS scores.</p>
   </div>
-  <div id="analyzerResult" class="hidden">
+  <div class="card hidden" id="extractEdit"><h3>✏️ Check extracted details</h3>
+<p class="small muted">Rule-based extraction (no external AI). Correct anything wrong before analysis — your edits are used for scoring. No resume content is sent to an external AI service; if that is ever added, consent will be asked first.</p>
+<div class="edit-grid">
+<div><label>Skills (comma separated)</label><textarea id="editSkills" style="min-height:70px"></textarea></div>
+<div><label>Education (one per line)</label><textarea id="editEducation" style="min-height:70px"></textarea></div>
+<div><label>Projects (one per line)</label><textarea id="editProjects" style="min-height:90px"></textarea></div>
+<div><label>Experience (one per line)</label><textarea id="editExperience" style="min-height:90px"></textarea></div></div>
+<p><button class="btn small" onclick="applyExtractionEdits()">Apply corrections &amp; re-analyse</button></p>
+<div id="listedVsSupported" class="small"></div></div>
+<div id="analyzerResult" class="hidden">
     <div class="card">
       <h3>📊 Resume scores <span class="muted small">(click a score to see how it is calculated)</span></h3>
       <div class="scores" id="analyzerScores"></div>
@@ -415,7 +451,7 @@ table{display:block;overflow-x:auto;max-width:100%}
   </div>
   <div class="card">
     <h3>Job description</h3>
-    <textarea id="jdText" placeholder="Paste the job description here..."></textarea>
+    <textarea id="jdText" placeholder="Paste the job description here... Mark preferred skills with words like preferred, nice to have, a plus, or advantage."></textarea><p class="small muted">No job description = general resume feedback only. A job match score is generated only after you provide a JD or select a role.</p>
     <p><button class="btn" onclick="matchJD()">🎯 Check Match</button>
     <button class="btn ghost" onclick="addJDBox()">➕ Add another JD to compare</button></p>
     <div id="extraJDs" class="grid c2"></div>
@@ -432,9 +468,9 @@ table{display:block;overflow-x:auto;max-width:100%}
   <div class="card">
     <label>GitHub username or profile URL</label>
     <input id="verifyUser" placeholder="Giridharj2004 or https://github.com/Giridharj2004">
-    <label>Portfolio / project link (optional extra evidence)</label>
-    <input id="portfolioLink" placeholder="https://your-portfolio.example.com">
-    <p><button class="btn" id="verifyBtn" onclick="runVerification()">🛡️ Verify My Skills</button></p>
+    <label>GitHub profile or repository URL</label><p class="small muted" style="margin:0">Public profile or a single public repo URL both work.</p><label>Portfolio / project links for manual review (one per line, optional)</label>
+    <textarea id="portfolioLink" placeholder="https://your-portfolio.example.com&#10;Project description for manual review" style="min-height:64px"></textarea>
+    <p><button class="btn" id="verifyBtn" onclick="runVerification()">Verify Skills →</button> <button class="btn ghost" id="recheckBtn" onclick="runVerification()">Recheck Evidence</button> <span class="small muted" id="lastChecked"></span></p>
     <p class="small muted">Uses GitHub's free public API (no key). Missing public evidence never means a
     candidate is dishonest — private repos and offline work can also prove skills.</p>
     <div id="verifyResult"></div>
@@ -444,8 +480,8 @@ table{display:block;overflow-x:auto;max-width:100%}
 <section class="page" id="page-builder">
   <h2>✍️ AI Resume Builder</h2>
   <p class="muted">Edit on the left, preview live on the right. Improvements only polish what you wrote — facts are never invented, and you approve every change.</p>
-  <div class="grid c2">
-    <div class="card">
+  <div class="builder-tabs"><button class="btn small" onclick="builderTab(false)">Edit</button><button class="btn small ghost" onclick="builderTab(true)">Preview</button></div><div class="builder-split" id="builderSplit">
+    <div class="card builder-edit">
       <label>Full name</label><input id="bName" placeholder="Your name">
       <label>Target role</label><input id="bRole" placeholder="Data Analyst">
       <label>Contact line</label><input id="bContact" placeholder="email • phone • city • GitHub">
@@ -468,14 +504,20 @@ table{display:block;overflow-x:auto;max-width:100%}
       </select>
       <p>
         <button class="btn small" onclick="importToBuilder()">⬇️ Import analysed resume</button>
-        <button class="btn small ghost" onclick="improveBullets()">✨ Improve bullets</button>
-        <button class="btn small ghost" onclick="printSection('page-builder')">🖨️ Print / Save PDF</button>
+        <button class="btn small ghost" onclick="improveBullets()">Improve one bullet at a time ↓</button>
+        <button class="btn small ghost" onclick="printSection('page-builder')">Download PDF</button>
       </p>
       <p class="small muted">Bullet improvement adds action verbs and clarity only — it never adds
       experience, skills, numbers or achievements you did not provide.</p>
     </div>
-    <div><div id="resumePreview" class="tpl-minimal"></div></div>
+    <div class="builder-preview-wrap"><div id="resumePreview" class="tpl-minimal"></div></div>
   </div>
+<div class="card" id="bulletPanel"><h3>Improve one bullet at a time</h3>
+<p class="small muted">Rule-based wording polish only. It never invents skills, employers, qualifications or numbers. If a result/metric is missing, add it yourself below.</p>
+<div id="bulletList"><p class="muted small">Import or type project/experience bullets above, then refresh.</p></div>
+<p><button class="btn small ghost" onclick="renderBulletList()">Refresh bullets</button>
+<button class="btn small ghost" id="undoBulletBtn" onclick="undoBullet()" disabled>Undo</button></p>
+<div id="bulletProposal"></div><p id="builderScoreDelta" class="small"></p></div>
 </section>
 
 <!-- ============ 6. BEFORE VS AFTER ============ -->
@@ -594,7 +636,7 @@ table{display:block;overflow-x:auto;max-width:100%}
   <div class="card no-print">
     <h3>📥 Premium report</h3>
     <p>
-      <button class="btn" onclick="printSection('page-report')">🖨️ Print / Save PDF Report</button>
+      <button class="btn" onclick="printSection('page-report')">Download PDF Report</button>
       <button class="btn ghost" onclick="downloadReport()">⬇️ Download Report (.txt)</button>
       <button class="btn green" onclick="whatsappShare()">💬 WhatsApp Share</button>
       <button class="btn ghost" onclick="shareTool()">🔗 Share Tool</button>
@@ -634,7 +676,7 @@ table{display:block;overflow-x:auto;max-width:100%}
     <h3>Appearance</h3>
     <p><button class="btn small ghost" onclick="toggleTheme()">🌙 / ☀️ Toggle light–dark mode</button></p>
     <h3>Your data</h3>
-    <p class="muted">ProofResume AI 2.0 is a free, client-side tool hosted on GitHub Pages.
+    <p class="muted">ProofResume AI 3.0 is a free, client-side tool hosted on GitHub Pages.
     Your resume is read locally in your browser and is never uploaded to a server or sent to GitHub.
     The only network calls are: free CDN libraries (pdf.js, mammoth.js) and GitHub's free public API
     to read <i>public</i> repositories for a username you enter. No API keys, no paid services,
@@ -655,7 +697,7 @@ table{display:block;overflow-x:auto;max-width:100%}
 </main>
 </div>
 <footer>
-  🛡️ <b>ProofResume AI 2.0</b> — Don't Just Claim Skills. Prove Them.<br>
+  🛡️ <b>ProofResume AI 3.0</b> — Don't Just Claim Skills. Prove Them.<br>
   Developed by <b class="grad-text">Giridhar</b> ❤️ • 100% free stack: GitHub Pages, free CDNs, GitHub public API<br>
   <span class="small">Scores are transparent estimates, not official ATS scores.</span>
 </footer>
@@ -674,7 +716,7 @@ table{display:block;overflow-x:auto;max-width:100%}
 <div id="toasts"></div>
 <script>
 "use strict";
-/* ================= ProofResume AI 2.0 — 100% free, client-side only =================
+/* ================= ProofResume AI 3.0 — 100% free, client-side only =================
    Free stack: GitHub Pages hosting, pdf.js + mammoth.js free CDNs,
    GitHub public REST API (no key), system fonts, inline icons. No paid APIs. */
 const TOOL_URL = "https://giridharj2004.github.io/proofresume-ai/";
@@ -1728,7 +1770,7 @@ function renderReport(){
 }
 function downloadReport(){
   if(!S.scores){ toast("Analyse a resume first"); return; }
-  const lines=["ProofResume AI 2.0 — Report","Developed by Giridhar",
+  const lines=["ProofResume AI 3.0 — Report","Developed by Giridhar",
     "Date: "+new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST","",
     S.verdict,"",
     ...Object.values(S.scores).map(sc=>`${sc.label}: ${sc.value}% — ${sc.why}`),"",
@@ -2040,6 +2082,297 @@ async function openFeature(key){
       $("resumeText").value=saved.text; setResume(saved.text,saved.fileName||"Pasted resume"); }
   }catch(e){}
 })();
+</script>
+
+<script>
+"use strict";
+/* ===== ProofResume AI 3.0 layer: rule-based, no external AI, no credentials ===== */
+S.lastChecked=null; S.manualEvidence=[]; S.jdDetail=null;
+const PRIMARY_FEATURES=[
+ ["analyze","📊","Analyze Resume","Review quality and job readiness.","Analyze Resume →"],
+ ["improve","✍️","Improve Resume","Edit with a live preview.","Improve Resume →"],
+ ["verify","🛡️","Verify Skills","Check supporting project evidence.","Verify Skills →"]];
+const SECONDARY_FEATURES=[
+ ["match","🎯 Job Matching"],["interview","🎤 Interview Simulator"],["gaps","🧭 Skill Gaps"],
+ ["roadmap","🗺️ Learning Roadmap"],["roles","💼 Career Roles"],["report","📑 Complete Report"]];
+function renderOptions(){
+  $("optionGrid").innerHTML=PRIMARY_FEATURES.map(([key,ico,t,d,btn])=>`
+   <div class="card option-card" role="button" tabindex="0" aria-label="${t}"
+    onclick="openFeature('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFeature('${key}')}">
+    ${S.visited[key]?'<span class="badge b-strong done">✓ Explored</span>':""}
+    <div class="ico">${ico}</div><h3>${t}</h3><p class="muted">${d}</p>
+    <button class="btn small" onclick="event.stopPropagation();openFeature('${key}')">${btn}</button></div>`).join("");
+  const st=$("secondaryTools"); if(st) st.innerHTML=SECONDARY_FEATURES.map(([k,l])=>
+    `<button class="btn small ghost" onclick="openFeature('${k}')">${l}</button>`).join("");
+  if(S.fileName) $("optionsMeta").innerHTML="📄 <b>"+esc(S.fileName)+"</b> • ✅ processed successfully • "+
+    S.claimed.length+" skills detected • reused across all tools.";
+}
+/* --- editable extraction --- */
+function populateExtractionEditor(){
+  if(!$("extractEdit"))return;
+  $("extractEdit").classList.toggle("hidden",!S.resumeText);
+  $("editSkills").value=S.claimed.map(title).join(", ");
+  $("editEducation").value=(S.sections.education||[]).join("\n");
+  $("editProjects").value=(S.sections.projects||[]).join("\n");
+  $("editExperience").value=(S.sections.experience||[]).join("\n");
+  renderListedVsSupported();
+}
+function projectSupportedSkills(){
+  const projText=((S.sections.projects||[]).join(" ")+" "+(S.sections.experience||[]).join(" ")).toLowerCase();
+  return S.claimed.filter(sk=>(SKILLS[sk]||[sk]).some(a=>projText.includes(a))||S.proven.includes(sk));
+}
+function renderListedVsSupported(){
+  const el=$("listedVsSupported"); if(!el)return;
+  const sup=projectSupportedSkills();
+  el.innerHTML="<b>Listed in resume:</b> "+(S.claimed.map(s=>`<span class="chip">${title(s)}</span>`).join("")||"—")+
+   "<br><b>Supported by project/experience text or GitHub:</b> "+(sup.map(s=>`<span class="chip ok">${title(s)}</span>`).join("")||"none yet")+
+   "<br><span class='muted'>Listed-only skills are not treated as proven.</span>";
+}
+function applyExtractionEdits(){
+  const raw=$("editSkills").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+  S.claimed=[...new Set(raw.map(x=>Object.keys(SKILLS).find(k=>k===x||SKILLS[k].includes(x))||x))];
+  S.sections.education=$("editEducation").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  S.sections.projects=$("editProjects").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  S.sections.experience=$("editExperience").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  computeScores(); renderAnalyzer(); renderDashboard(); renderListedVsSupported();
+  toast("Corrections applied — scores recalculated (estimates)");
+}
+/* --- scores: enrich with support + deductions, no JD => no job score --- */
+const _computeScores30=computeScores;
+computeScores=function(){
+  _computeScores30();
+  const sec=S.sections, lines=S.resumeText.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  const supportFor=keys=>lines.filter(l=>keys.some(k=>l.toLowerCase().includes(k))).slice(0,3);
+  const ded={
+   readiness:[!S.jd&&"No JD provided — job match excluded from general feedback",!S.reposChecked&&"GitHub evidence not checked yet"].filter(Boolean),
+   ats:[!sec.education.length&&"Education section not detected (-12)",!sec.experience.length&&"Experience section not detected (-12)",
+        !sec.projects.length&&"Projects section not detected (-12)",!sec.certifications.length&&"Certifications not detected (-12)",
+        !sec.hasEmail&&"No email found",sec.bullets<5&&"Few bullet points"].filter(Boolean),
+   match:S.jd?S.missing.map(s=>"Missing required/preferred skill: "+title(s)):["No job description — no job match score generated"],
+   evidence:S.unproven.map(s=>"No Strong/Moderate public evidence for "+title(s)),
+   readability:[sec.bullets<3&&"Very few bullets make scanning harder"].filter(Boolean),
+   keyword:S.missing.map(s=>"Keyword not found: "+title(s)),
+   project:[!sec.projects.length&&"No project lines",sec.numbers<3&&"Few quantified results (add only true numbers)"].filter(Boolean)};
+  Object.entries(S.scores).forEach(([k,sc])=>{
+    sc.deductions=ded[k]&&ded[k].length?ded[k]:["No major deductions under these rules."];
+    sc.support=k==="evidence"?S.proven.map(s=>title(s)+": "+(S.evidence[s]?S.evidence[s].why:""))
+      :supportFor(k==="ats"?["education","project","experience","certif"]:S.claimed.slice(0,4));
+    if(!sc.support.length)sc.support=["No supporting resume text found for this score yet."];
+    sc.estimate=true;
+  });
+  if(!S.jd){ delete S.scores.match; S.matchScore=null;
+    S.scores.readiness.why+=" No job description was provided, so no job match score is shown; this is general resume feedback (estimate, not a hiring probability).";
+  }
+  return S.scores;
+};
+function ringHTML(key,sc){
+  return `<div class="score-ring" role="button" tabindex="0" onclick="explainScore('${key}')"
+   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();explainScore('${key}')}"
+   title="Click: scoring rules, evidence and deductions">
+   <div class="ring" style="--p:${sc.value}"><div>${sc.value}%</div></div>
+   <b>${esc(sc.label)}</b><div class="small muted">estimate • click to explain</div></div>`;
+}
+function explainScore(key){
+  if(!S.scores||!S.scores[key])return; const sc=S.scores[key],el=$("scoreExplain");
+  if(el){el.innerHTML=`<b>${esc(sc.label)} — ${sc.value}% (estimate, not a hiring probability)</b>
+   <br><span class="muted"><b>Rules:</b> ${esc(sc.why)}</span>
+   <br><b>Supporting resume text:</b><ul>${(sc.support||[]).map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>
+   <b>Reasons for deductions:</b><ul>${(sc.deductions||[]).map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>`;
+   if(el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"nearest"});}
+}
+/* --- JD required vs preferred --- */
+function parseJD(jd){
+  const prefLines=[],reqLines=[];
+  String(jd).split(/\n|(?<=[.;])\s+/).forEach(l=>{
+    if(/preferred|nice to have|a plus|advantage|bonus|desirable/i.test(l))prefLines.push(l);else reqLines.push(l);});
+  const preferred=extractSkills(prefLines.join(" "));
+  const required=extractSkills(reqLines.join(" ")).filter(s=>!preferred.includes(s));
+  const sup=projectSupportedSkills();
+  const status=s=>!S.claimed.includes(s)?"not found":sup.includes(s)?"met":"partially met (listed only)";
+  return {required,preferred,
+    rows:[...required.map(s=>({skill:s,type:"Required",status:status(s)})),
+          ...preferred.map(s=>({skill:s,type:"Preferred",status:status(s)}))]};
+}
+const _matchAgainstJD30=matchAgainstJD;
+matchAgainstJD=function(jd){const m=_matchAgainstJD30(jd);m.detail=parseJD(jd);return m;};
+function jdDetailHTML(){
+  if(!S.jdDetail)return "";
+  const cls=st=>st==="met"?"status-met":st.startsWith("partially")?"status-partial":"status-none";
+  return `<h4>Required vs preferred skills</h4><table><tr><th>Skill</th><th>Type</th><th>Status</th></tr>${
+   S.jdDetail.rows.map(r=>`<tr><td>${title(r.skill)}</td><td>${r.type}</td><td class="${cls(r.status)}"><b>${r.status}</b></td></tr>`).join("")||"<tr><td colspan=3>No known skills detected in JD.</td></tr>"}</table>
+   <p class="small muted">Met = listed + project/GitHub support. Partially met = listed only. Not found = absent from resume.</p>`;
+}
+const _renderMatch30=renderMatch;
+renderMatch=function(){ if(!S.jd){$("matchResult").innerHTML="<p class='card'>General resume feedback only — paste a job description to generate a job match score.</p>";return;}
+  _renderMatch30(); $("matchResult").insertAdjacentHTML("beforeend",jdDetailHTML()); };
+const _matchJD30=matchJD;
+matchJD=function(){ const jd=$("jdText").value.trim();
+  if(!jd){S.jd="";S.jdDetail=null;S.matchScore=null;computeScores();renderMatch();toast("No JD — general feedback only, no job score");return;}
+  _matchJD30(); S.jdDetail=parseJD(jd); renderMatch(); };
+/* --- setResume / analysis without auto JD --- */
+const _setResume30=setResume;
+setResume=function(text,fileName){
+  if(!text||!text.trim()){toast("Extraction failed — retry or enter text manually");return false;}
+  S.resumeText=text.trim();S.fileName=fileName||"Pasted resume";$("resumeText").value=S.resumeText;
+  S.claimed=extractSkills(S.resumeText);S.sections=extractSections(S.resumeText);
+  S.evidence={};S.repos=[];S.reposChecked=0;S.proofScore=0;S.proven=[];S.unproven=[];
+  S.jd="";S.jdDetail=null;S.role=null;S.required=[];S.matched=[];S.missing=[];S.matchScore=null;
+  computeScores();renderRoles();renderDashboard();populateExtractionEditor();
+  $("analyzerResult").classList.add("hidden");
+  $("uploadStatus").innerHTML='<span class="badge b-strong">✅ Upload successful — file processed</span>';
+  syncResumeBar();saveSession();go("options");return true;
+};
+const _runAnalysis30=runAnalysis;
+runAnalysis=async function(){
+  const text=$("resumeText").value.trim();
+  if(!text){toast("Upload a resume or enter text manually first");return;}
+  const edited=S.resumeText===text&&$("editSkills").value;
+  S.resumeText=text;
+  if(!edited){S.claimed=extractSkills(text);S.sections=extractSections(text);}
+  populateExtractionEditor();syncResumeBar();saveSession();
+  const btn=$("analyseBtn");setLoading(btn,true,"Analysing...");
+  try{const user=cleanGithubUser($("githubUser").value);if(user)await verifySkills(user,false);
+    computeScores();renderAnalyzer();renderDashboard();renderRoles();renderReport();renderListedVsSupported();
+    toast("Analysis complete ✅ Scores are estimates — click any score for rules");
+  }finally{setLoading(btn,false);}
+};
+/* extraction failure: manual entry option */
+const _readResumeFile30=readResumeFile;
+readResumeFile=async function(file){await _readResumeFile30(file);
+  if($("uploadStatus").textContent.includes("Upload failed"))
+    $("uploadStatus").insertAdjacentHTML("beforeend",' <button class="btn small ghost" onclick="document.getElementById(\'resumeText\').focus()">Enter text manually</button>');};
+/* --- Builder --- */
+function builderTab(preview){$("builderSplit").classList.toggle("show-preview",preview);renderBuilder();}
+(function(){const sel=$("bTemplate");if(sel)sel.innerHTML=
+ '<option value="tpl-ats">ATS Minimal</option><option value="tpl-modern">Modern Professional</option><option value="tpl-fresher">Fresher</option>';})();
+let bulletUndoStack=[],currentProposal=null;
+function allBullets(){return [...linesOf("bProjects").map((t,i)=>({field:"bProjects",i,t,label:"Project"})),
+ ...linesOf("bExperience").map((t,i)=>({field:"bExperience",i,t,label:"Experience"}))];}
+function renderBulletList(){
+  const bs=allBullets();
+  $("bulletList").innerHTML=bs.length?bs.map((b,n)=>`<div class="bullet-row"><span class="badge b-mod">${b.label}</span> ${esc(b.t)}
+   <div style="margin-top:8px"><button class="btn small" onclick="proposeBullet(${n})">Improve this bullet</button></div></div>`).join("")
+   :'<p class="muted small">No bullets yet — import your resume or type project/experience lines above.</p>';
+}
+function builderScore(){
+  const txt=[$("bSummary").value,$("bSkills").value,$("bProjects").value,$("bExperience").value,$("bEducation").value].join("\n");
+  const sec=extractSections(txt),cl=extractSkills(txt);
+  return clamp(Math.min(40,cl.length*5)+Math.min(30,sec.projects.length*10)+Math.min(30,sec.numbers*5+(sec.education.length?10:0)));
+}
+function proposeBullet(n){
+  const b=allBullets()[n];if(!b)return;
+  const proposed=improveBullet(b.t);currentProposal={...b,proposed,before:builderScore()};
+  const needsMetric=!/\d/.test(b.t);
+  $("bulletProposal").innerHTML=`<div class="bullet-row"><b>Original</b><p class="muted">${esc(b.t)}</p>
+   <b>Proposed (rule-based)</b><p>${highlightAdded(b.t,proposed)}</p>
+   ${needsMetric?`<label>Missing detail — add a true result/metric if you have one (optional, never invented)</label>
+     <input id="bulletMetric" placeholder="e.g. analysed 9,994 orders — only if true">`:""}
+   <p><button class="btn small" onclick="acceptBullet()">Accept</button>
+   <button class="btn small ghost" onclick="rejectBullet()">Reject</button>
+   <button class="btn small ghost" onclick="undoBullet()">Undo</button></p></div>`;
+}
+function acceptBullet(){
+  if(!currentProposal)return;const{field,i,t,proposed,before}=currentProposal;
+  const metric=$("bulletMetric")?$("bulletMetric").value.trim():"";
+  const lines=linesOf(field);bulletUndoStack.push({field,value:$(field).value});
+  lines[i]=proposed.replace(/\.$/,"")+(metric?" — "+metric:"")+".";$(field).value=lines.join("\n");
+  $("undoBulletBtn").disabled=false;renderBuilder();renderBulletList();
+  const after=builderScore();
+  $("builderScoreDelta").innerHTML=`Builder score estimate: ${before}% → <b>${after}%</b> (${after-before>=0?"+":""}${after-before}). Changed: wording${metric?", plus your added metric":""}.`;
+  $("bulletProposal").innerHTML="";currentProposal=null;toast("Bullet accepted");
+}
+function rejectBullet(){$("bulletProposal").innerHTML="";currentProposal=null;toast("Proposal rejected — original kept");}
+function undoBullet(){const u=bulletUndoStack.pop();if(!u){toast("Nothing to undo");return;}
+  $(u.field).value=u.value;$("undoBulletBtn").disabled=!bulletUndoStack.length;
+  renderBuilder();renderBulletList();toast("Undone");}
+const _importToBuilder30=importToBuilder;
+importToBuilder=function(){_importToBuilder30();renderBulletList();};
+const _improveBullets30=improveBullets;
+improveBullets=function(){renderBulletList();$("bulletPanel").scrollIntoView({behavior:"smooth"});};
+/* --- GitHub evidence 3.0 --- */
+function parseGithubInput(v){
+  v=String(v||"").trim();if(!v)return null;
+  const m=v.match(/github\.com\/([\w-]+)(?:\/([\w.-]+))?/i);
+  if(m)return{user:m[1],repo:m[2]?m[2].replace(/\.git$/,""):null};
+  if(/^[\w-]+$/.test(v))return{user:v.replace(/^@/,""),repo:null};
+  return{invalid:true};
+}
+async function ghFetch(url){
+  const res=await fetch(url);
+  if(res.status===404)throw new Error("Not found or private — check the URL. Private repositories cannot be checked without authorised backend access; this does not mean the skill is unproven.");
+  if(res.status===403||res.status===429)throw new Error("GitHub rate limit reached. Wait a few minutes, then use Recheck Evidence.");
+  if(!res.ok)throw new Error("GitHub request failed ("+res.status+"). Retry shortly.");
+  return res.json();
+}
+async function repoDetail(user,r){
+  let files=[];try{const tree=await ghFetch(`https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(r.name)}/git/trees/${r.default_branch}?recursive=1`);
+    files=(tree.tree||[]).filter(x=>x.type==="blob").map(x=>x.path);}catch(e){}
+  return{name:r.name,url:r.html_url,fork:!!r.fork,desc:r.description||"",lang:r.language||"",files,
+    hay:(r.name+" "+(r.description||"")+" "+(r.language||"")+" "+files.join(" ")).toLowerCase()};
+}
+fetchRepos=async function(input){
+  const parsed=typeof input==="object"?input:parseGithubInput(input);
+  if(!parsed||parsed.invalid)throw new Error("Invalid GitHub URL/username — use a username, profile URL, or repository URL.");
+  if(parsed.repo){const r=await ghFetch(`https://api.github.com/repos/${encodeURIComponent(parsed.user)}/${encodeURIComponent(parsed.repo)}`);
+    return[await repoDetail(parsed.user,r)];}
+  const repos=await ghFetch(`https://api.github.com/users/${encodeURIComponent(parsed.user)}/repos?per_page=100`);
+  const out=[];for(const r of repos.slice(0,12))out.push(await repoDetail(parsed.user,r));
+  return out;
+};
+classifyEvidence=function(skill,repos){
+  const hints=HINTS[skill]||[skill];
+  const explain={Strong:"Multiple matching signals including relevant files in original work.",
+    Moderate:"A relevant file or clear project mention, but limited depth signals.",
+    Limited:"Mentioned only, in a fork, or without matching source files.",
+    "No Public Evidence Found":"No public match found. Private/offline work may still prove it — never a dishonesty label."};
+  if(!hints.length)return{level:"Limited",cls:"b-lim",repo:null,file:null,evidence:"Soft skill — public code cannot prove it.",why:explain.Limited,tip:"Show it in a README, presentation or reference."};
+  let best=null;
+  for(const repo of repos){const fileHits=repo.files.filter(f=>hints.some(h=>f.toLowerCase().includes(h)));
+    const hits=hints.filter(h=>repo.hay.includes(h)).length;
+    const score=hits+fileHits.length*2-(repo.fork?3:0);
+    if(hits&&(!best||score>best.score))best={repo,fileHits,hits,score};}
+  if(!best)return{level:"No Public Evidence Found",cls:"b-none",repo:null,file:null,
+    evidence:"No repository, file or description matched "+title(skill)+".",why:explain["No Public Evidence Found"],
+    tip:"Add a small public project or portfolio link for manual review."};
+  const{repo,fileHits,hits}=best;
+  let level=(!repo.fork&&(fileHits.length>=2||hits>=3))?"Strong":(!repo.fork&&fileHits.length===1)?"Moderate":"Limited";
+  return{level,cls:level==="Strong"?"b-strong":level==="Moderate"?"b-mod":"b-lim",repo,file:fileHits[0]||null,
+    evidence:`${repo.fork?"Forked repository":"Original repository"} "${repo.name}"${fileHits.length?" • file: "+fileHits.slice(0,3).join(", "):" • description/name/language match"}${repo.lang?" • language: "+repo.lang:""}. Commit counts are not used as proof.`,
+    why:explain[level],tip:level==="Strong"?"Keep README/results updated.":"Add relevant source files and a README explaining your own work."};
+};
+verifySkills=async function(input,announce=true){
+  try{S.repos=await fetchRepos(input);S.reposChecked=S.repos.length;S.evidence={};
+    S.claimed.forEach(s=>S.evidence[s]=classifyEvidence(s,S.repos));
+    S.proven=S.claimed.filter(s=>["Strong","Moderate"].includes(S.evidence[s].level));
+    S.unproven=S.claimed.filter(s=>!S.proven.includes(s));
+    S.proofScore=S.claimed.length?clamp(100*S.proven.length/S.claimed.length):0;
+    S.lastChecked=new Date();return true;
+  }catch(err){S.repos=[];S.reposChecked=0;S.proven=[];S.unproven=[...S.claimed];S.proofScore=0;
+    if(announce)toast(err.message);
+    $("verifyResult").innerHTML=`<p class="card">⚠️ ${esc(err.message)}<br><span class="muted">Other tools still work. Missing evidence is never labelled dishonest.</span></p>`;
+    return false;}
+};
+runVerification=async function(){
+  if(!S.claimed.length){toast("Analyse your resume first");go("analyzer");return;}
+  const raw=$("verifyUser").value.trim()||$("githubUser").value.trim();
+  if(!raw){toast("Enter a GitHub profile or repository URL");return;}
+  const btn=$("verifyBtn");setLoading(btn,true,"Checking...");
+  const ok=await verifySkills(raw);setLoading(btn,false);if(!ok)return;
+  computeScores();renderDashboard();renderReport();renderListedVsSupported();
+  S.manualEvidence=$("portfolioLink").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  if($("lastChecked"))$("lastChecked").textContent="Last checked: "+S.lastChecked.toLocaleString();
+  $("verifyResult").innerHTML=`<h3>Proof Score (estimate): <span class="grad-text">${S.proofScore}%</span>
+   <span class="muted small">${S.proven.length}/${S.claimed.length} skills Strong/Moderate • ${S.reposChecked} repo(s) • last checked ${S.lastChecked.toLocaleTimeString()}</span></h3>
+   <table><tr><th>Skill</th><th>Classification</th><th>Repository / file</th><th>Specific evidence</th><th>Why</th></tr>
+   ${S.claimed.map(s=>{const e=S.evidence[s];return`<tr><td><b>${title(s)}</b></td>
+    <td><span class="badge ${e.cls}">${e.level}</span></td>
+    <td class="small">${e.repo?`<a href="${esc(e.repo.url)}" target="_blank" rel="noopener">${esc(e.repo.name)}</a>${e.repo.fork?" (fork)":" (original)"}${e.file?"<br>"+esc(e.file):""}`:"—"}</td>
+    <td class="small">${esc(e.evidence)}</td><td class="small">${esc(e.why)}<br><span class="muted">${esc(e.tip)}</span></td></tr>`;}).join("")}</table>
+   ${S.manualEvidence.length?`<h4>Manual-review evidence you added</h4><ul>${S.manualEvidence.map(x=>"<li>"+(/^https?:\/\//.test(x)?`<a href="${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a>`:esc(x))+"</li>").join("")}</ul>`:""}
+   <p class="small muted">Forks are distinguished from original work. Commit counts are not proof of skill.</p>`;
+  toast("Evidence checked — Proof Score estimate "+S.proofScore+"%");
+};
+renderOptions();populateExtractionEditor();renderBulletList();
 </script>
 </body>
 </html>
